@@ -4,6 +4,7 @@
 
     <!-- Main Table List Modal Filter -->
     <TableListModalFilter
+      permissionTag="ATTENDANCE_LOG"
       title="Data Log Presensi"
       headerClass="bg-red-600 dark:bg-red-700 text-white"
       defaultSortBy="attendanceDate"
@@ -307,6 +308,7 @@ const actions = computed(() => [
     color: "#0284c7",
     tooltip: "Detail Presensi",
     emit: "detailItem",
+    permission: "VIEW",
   },
 ]);
 

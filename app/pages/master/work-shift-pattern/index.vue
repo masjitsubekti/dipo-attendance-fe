@@ -3,17 +3,19 @@
     <LayoutBreadcrumb :items="breadcrumbs" />
 
     <TableList
+      permissionTag="WORK_SHIFT"
       :title="tableTitle"
       defaultSortBy="createdAt"
       :headers="headers"
       :tableData="tableData"
       :loading="isLoading"
       :filterSchema="filterSchema"
-      :filterList="{ listPerson, listShift, listInstitution }"
+      :filterList="{ listPerson: listFilterPerson, listShift: listFilterShift, listInstitution }"
       :actions="actions"
       :actionToolbars="actionToolbars"
       :actionLoading="{ exportItem: isExporting }"
       @fetchData="loadAll"
+      @changeInstitution="handleInstitutionChange"
       @addItem="addItem"
       @editItem="editItem"
       @deleteItem="deleteItem"
@@ -29,10 +31,10 @@
     </TableList>
 
     <!-- Modal Form (Bulk / Single Assign) -->
-    <UiModal v-model="showDialog" :title="dialogTitle" persistent size="lg">
+    <UiModal v-model="showDialog" :title="dialogTitle" persistent :size="isEditing ? 'lg' : 'xl'">
       <UiForm ref="formRef">
         <div class="space-y-4">
-          <UiRow>
+          <UiRow v-if="isEditing">
             <UiCol cols="12" md="12">
               <UiAutocomplete
                 v-model="editedItem.shiftId"
@@ -106,6 +108,7 @@
               :columns="selectedPersonsHeaders"
               :data="selectedPersons"
               item-key="id"
+              :responsive="false"
             >
               <template #cell-no="{ row: item, index }">
                 {{ index + 1 }}
@@ -121,6 +124,20 @@
                 <span class="font-medium text-slate-900 dark:text-white">
                   {{ item.name }}
                 </span>
+              </template>
+
+              <template #cell-shiftId="{ row: item }">
+                <UiAutocomplete
+                  v-model="item.shiftId"
+                  :name="`shift-${item.id}`"
+                  placeholder="Pilih Shift"
+                  :options="getShiftOptionsForPerson(item)"
+                  item-value="id"
+                  item-title="name"
+                  size="sm"
+                  required
+                  :rules="[(v) => !!v || 'Wajib diisi']"
+                />
               </template>
 
               <template #cell-actions="{ row: item }">
@@ -204,6 +221,8 @@ const tableTitle = computed(() => "Daftar Penugasan Shift Pegawai");
 
 const listPerson: any = ref([]);
 const listShift: any = ref([]);
+const listFilterPerson: any = ref([]);
+const listFilterShift: any = ref([]);
 const listInstitution: any = ref([]);
 const selectedPersons: any = ref([]);
 
@@ -213,7 +232,11 @@ const showDialog = ref(false);
 const showPersonLookup = ref(false);
 const isEditing = ref(false);
 const itemPerPage = ref(10);
-const formRef = ref<{ validate: () => Promise<boolean> } | null>(null);
+const formRef = ref<{
+  validate: () => Promise<boolean>;
+  reset?: () => void;
+  resetValidation?: () => void;
+} | null>(null);
 
 const defaultItem = {
   id: null as string | null,
@@ -243,9 +266,10 @@ const breadcrumbs = computed(() => [
 ]);
 
 const selectedPersonsHeaders = computed(() => [
-  { key: "no", label: "No", sortable: false },
-  { key: "nip", label: "NIP", sortable: false },
-  { key: "name", label: "Nama Pegawai", sortable: false },
+  { key: "no", label: "No", sortable: false, width: "6%" },
+  { key: "nip", label: "NIP", sortable: false, width: "18%" },
+  { key: "name", label: "Nama Pegawai", sortable: false, width: "30%" },
+  { key: "shiftId", label: "Shift / Jam Kerja", sortable: false, width: "36%" },
   { key: "actions", label: "Aksi", align: "center", width: "10%" },
 ]);
 
@@ -272,6 +296,8 @@ const filterSchema = computed(() => [
           colMd: 3,
           valueKey: "id",
           textKey: "name",
+          emits: "changeInstitution",
+          resetOnSelect: { personId: null, shiftId: null },
         },
       ]
     : []),
@@ -312,6 +338,7 @@ const actions = computed(() => [
     tooltip: "Ubah",
     emit: "editItem",
     show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
   {
     key: "delete",
@@ -320,6 +347,7 @@ const actions = computed(() => [
     tooltip: "Hapus",
     emit: "deleteItem",
     show: (item: any) => canModifyItem(item),
+    permission: "DELETE",
   },
 ]);
 
@@ -331,6 +359,7 @@ const actionToolbars = computed(() => [
     tooltip: "Tambah Bulk",
     emit: "addItem",
     type: "default" as const,
+    permission: "CREATE",
   },
   {
     key: "exportItem",
@@ -345,15 +374,49 @@ onMounted(() => {
   loadOptions();
 });
 
+async function loadFilterOptions(institutionId?: any) {
+  const targetInstitutionId = authStore.userInstitutionId ?? (institutionId || undefined);
+  await Promise.all([
+    personSvc.retrieveAll({ institutionId: targetInstitutionId }).then((res: any) => {
+      if (res.data) listFilterPerson.value = res.data;
+    }).catch(() => {}),
+    shiftSvc.retrieveAll({ institutionId: targetInstitutionId }).then((res: any) => {
+      if (res.data) listFilterShift.value = res.data;
+    }).catch(() => {}),
+  ]);
+}
+
+function handleInstitutionChange(payload: { institutionId?: any }) {
+  loadFilterOptions(payload?.institutionId ?? null);
+}
+
 async function loadOptions() {
+  const initialFilterInstitutionId = !authStore.userInstitutionId && route.query.institutionId
+    ? route.query.institutionId
+    : null;
+
   const promises: Promise<any>[] = [
     personSvc.retrieveAll({ institutionId: authStore.userInstitutionId }).then((res: any) => {
-      if (res.data) listPerson.value = res.data;
+      if (res.data) {
+        listPerson.value = res.data;
+        if (!initialFilterInstitutionId) {
+          listFilterPerson.value = res.data;
+        }
+      }
     }).catch(() => {}),
     shiftSvc.retrieveAll({ institutionId: authStore.userInstitutionId }).then((res: any) => {
-      if (res.data) listShift.value = res.data;
+      if (res.data) {
+        listShift.value = res.data;
+        if (!initialFilterInstitutionId) {
+          listFilterShift.value = res.data;
+        }
+      }
     }).catch(() => {}),
   ];
+
+  if (initialFilterInstitutionId) {
+    promises.push(loadFilterOptions(initialFilterInstitutionId));
+  }
 
   if (authStore.showInstitutionField) {
     promises.push(
@@ -412,15 +475,26 @@ async function loadAll() {
 
 function addItem() {
   isEditing.value = false;
+  formRef.value?.resetValidation();
   editedItem.value = { ...defaultItem };
   selectedPersons.value = [];
   showDialog.value = true;
 }
 
+function getShiftOptionsForPerson(person: any) {
+  if (!person?.institutionId) return listShift.value;
+  return listShift.value.filter(
+    (s: any) => !s.institutionId || Number(s.institutionId) === Number(person.institutionId)
+  );
+}
+
 function handleSelectedPersonsFromLookup(persons: any[]) {
   persons.forEach((person) => {
     if (!selectedPersons.value.some((p: any) => p.id === person.id)) {
-      selectedPersons.value.push(person);
+      selectedPersons.value.push({
+        ...person,
+        shiftId: person.shiftId ?? null,
+      });
     }
   });
 }
@@ -457,15 +531,22 @@ async function saveItem() {
     return;
   }
 
+  if (!isEditing.value && selectedPersons.value.some((p: any) => !p.shiftId)) {
+    swal.toast("Silakan pilih Shift / Jam Kerja untuk semua pegawai terpilih", "warning");
+    return;
+  }
+
   isLoadingSave.value = true;
 
   const payload = isEditing.value
     ? editedItem.value
     : {
-        shiftId: editedItem.value.shiftId,
         effectiveFrom: editedItem.value.effectiveFrom,
         effectiveUntil: editedItem.value.effectiveUntil,
-        personIds: selectedPersons.value.map((p: any) => p.id),
+        items: selectedPersons.value.map((p: any) => ({
+          personId: p.id,
+          shiftId: p.shiftId,
+        })),
       };
 
   patternSvc

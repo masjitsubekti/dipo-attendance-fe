@@ -4,13 +4,20 @@
 
     <!-- Main Table List Modal Filter -->
     <TableListModalFilter
+      permissionTag="PERSON_LEAVE"
       :title="tableTitle"
       defaultSortBy="createdAt"
       :headers="headers"
       :tableData="tableData"
       :loading="isLoading"
       :filterSchema="filterSchema"
-      :filterList="{ listInstitution, listPosition, listDepartment, listAttendanceType, listStatus }"
+      :filterList="{
+        listInstitution,
+        listPosition,
+        listDepartment,
+        listAttendanceType,
+        listStatus,
+      }"
       :actions="actions"
       :actionToolbars="actionToolbars"
       :actionLoading="{ exportItem: isExporting }"
@@ -45,29 +52,76 @@
     </TableListModalFilter>
 
     <!-- Modal Change Status / Approval -->
-    <UiModal v-model="showStatusModal" title="Update Status Pengajuan Izin" persistent size="md">
+    <UiModal
+      v-model="showStatusModal"
+      title="Update Status Pengajuan Izin"
+      persistent
+      size="md"
+    >
       <UiForm ref="statusFormRef">
         <div class="space-y-4">
           <!-- Request Information & Attachment Preview -->
-          <div v-if="selectedRequest" class="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-lg text-xs space-y-2.5 border border-slate-200 dark:border-slate-700">
+          <div
+            v-if="selectedRequest"
+            class="p-3.5 bg-slate-50 dark:bg-slate-800/80 rounded-lg text-xs space-y-2.5 border border-slate-200 dark:border-slate-700"
+          >
             <div class="space-y-1">
-              <p><strong class="text-slate-700 dark:text-slate-300">Pegawai:</strong> {{ selectedRequest.personName || "—" }} <span v-if="selectedRequest.personNip">({{ selectedRequest.personNip }})</span></p>
-              <p><strong class="text-slate-700 dark:text-slate-300">Jenis Izin:</strong> {{ selectedRequest.attendanceTypeName || "—" }}</p>
-              <p><strong class="text-slate-700 dark:text-slate-300">Tanggal:</strong> {{ formatDateOnly(selectedRequest.startDate) }} s/d {{ formatDateOnly(selectedRequest.endDate) }}</p>
-              <p v-if="selectedRequest.reason"><strong class="text-slate-700 dark:text-slate-300">Keterangan:</strong> {{ selectedRequest.reason }}</p>
+              <p>
+                <strong class="text-slate-700 dark:text-slate-300"
+                  >Pegawai:</strong
+                >
+                {{ selectedRequest.personName || "—" }}
+                <span v-if="selectedRequest.personNip"
+                  >({{ selectedRequest.personNip }})</span
+                >
+              </p>
+              <p>
+                <strong class="text-slate-700 dark:text-slate-300"
+                  >Jenis Izin:</strong
+                >
+                {{ selectedRequest.attendanceTypeName || "—" }}
+              </p>
+              <p>
+                <strong class="text-slate-700 dark:text-slate-300"
+                  >Tanggal:</strong
+                >
+                {{ formatDateOnly(selectedRequest.startDate) }} s/d
+                {{ formatDateOnly(selectedRequest.endDate) }}
+              </p>
+              <p v-if="selectedRequest.reason">
+                <strong class="text-slate-700 dark:text-slate-300"
+                  >Keterangan:</strong
+                >
+                {{ selectedRequest.reason }}
+              </p>
             </div>
 
             <!-- Lampiran Berkas / File Upload Button -->
-            <div v-if="selectedRequest.filePath" class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between">
-              <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                <i class="mdi mdi-paperclip text-base text-blue-600 dark:text-blue-400"></i>
+            <div
+              v-if="selectedRequest.filePath"
+              class="pt-2 border-t border-slate-200 dark:border-slate-700 flex items-center justify-between"
+            >
+              <div
+                class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300"
+              >
+                <i
+                  class="mdi mdi-paperclip text-base text-blue-600 dark:text-blue-400"
+                ></i>
                 <span>Lampiran Berkas:</span>
               </div>
-              <UiButton size="xs" color="primary" variant="outline" @click="openDocumentPreview(selectedRequest.filePath)">
+              <UiButton
+                size="xs"
+                color="primary"
+                variant="outline"
+                @click="openDocumentPreview(selectedRequest.filePath)"
+              >
                 <i class="mdi mdi-eye mr-1"></i> Lihat Berkas
               </UiButton>
             </div>
-            <div v-else class="pt-2 border-t border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 italic">
+            <div
+              v-else
+              class="pt-2 border-t border-slate-200 dark:border-slate-700 text-slate-400 dark:text-slate-500 italic"
+            >
               (Tidak ada lampiran berkas)
             </div>
           </div>
@@ -96,7 +150,11 @@
         <UiButton color="secondary" @click="showStatusModal = false">
           Batal
         </UiButton>
-        <UiButton color="primary" :loading="isLoadingStatusSave" @click="submitStatusUpdate">
+        <UiButton
+          color="primary"
+          :loading="isLoadingStatusSave"
+          @click="submitStatusUpdate"
+        >
           Simpan Status
         </UiButton>
       </template>
@@ -174,7 +232,9 @@ const statusLabel = (st: string) => {
   return map[st] || st || "—";
 };
 
-const statusVariant = (st: string): "warning" | "success" | "danger" | "default" => {
+const statusVariant = (
+  st: string,
+): "warning" | "success" | "danger" | "default" => {
   const map: Record<string, "warning" | "success" | "danger" | "default"> = {
     pending: "warning",
     approved: "success",
@@ -332,6 +392,7 @@ const actions = computed(() => [
     tooltip: "Update Status / Approval",
     emit: "changeStatusItem",
     show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
   {
     key: "edit",
@@ -340,6 +401,7 @@ const actions = computed(() => [
     tooltip: "Ubah",
     emit: "editItem",
     show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
   {
     key: "delete",
@@ -348,6 +410,7 @@ const actions = computed(() => [
     tooltip: "Hapus",
     emit: "deleteItem",
     show: (item: any) => canModifyItem(item),
+    permission: "DELETE",
   },
 ]);
 
@@ -359,6 +422,7 @@ const actionToolbars = computed(() => [
     tooltip: "Tambah",
     emit: "addItem",
     type: "default" as const,
+    permission: "CREATE",
   },
   {
     key: "exportItem",
@@ -385,7 +449,13 @@ const previewFilePath = ref<string | null>(null);
 
 const getFileUrl = (path: string | null) => {
   if (!path) return "";
-  if (path.startsWith("blob:") || path.startsWith("data:") || path.startsWith("http://") || path.startsWith("https://")) return path;
+  if (
+    path.startsWith("blob:") ||
+    path.startsWith("data:") ||
+    path.startsWith("http://") ||
+    path.startsWith("https://")
+  )
+    return path;
   return `/api/files?path=${path}`;
 };
 
@@ -404,7 +474,8 @@ const getFileIcon = (path: string | null) => {
   if (!path) return "mdi mdi-file-document-outline";
   const ext = path.split(".").pop()?.toLowerCase();
   if (ext === "pdf") return "mdi mdi-file-pdf-box text-red-500";
-  if (["doc", "docx"].includes(ext || "")) return "mdi mdi-file-word-box text-blue-500";
+  if (["doc", "docx"].includes(ext || ""))
+    return "mdi mdi-file-word-box text-blue-500";
   return "mdi mdi-file-document-outline text-slate-500";
 };
 
@@ -438,7 +509,9 @@ async function loadOptions() {
         : Promise.resolve([]),
       positionSvc.retrieveAll(filterParams).catch(() => []),
       deptSvc.retrieveAll(filterParams).catch(() => []),
-      attendanceTypeSvc.retrieveAll({ category: 'leave,time_off,duty,absence' }).catch(() => []),
+      attendanceTypeSvc
+        .retrieveAll({ category: "leave,time_off,duty,absence" })
+        .catch(() => []),
     ]);
 
     if (authStore.showInstitutionField) {
@@ -458,7 +531,20 @@ function formatDateOnly(value: any) {
 }
 
 async function loadAll() {
-  const { pageNumber, pageSize, q, sortBy, sortType, institutionId, positionId, departmentId, attendanceTypeId, status, startDate, endDate } = route.query;
+  const {
+    pageNumber,
+    pageSize,
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    positionId,
+    departmentId,
+    attendanceTypeId,
+    status,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   isLoading.value = true;
@@ -492,7 +578,7 @@ async function loadAll() {
 }
 
 function addItem() {
-  router.push('/attendance-request/form');
+  router.push("/attendance-request/form");
 }
 
 async function editItem(row: any) {
@@ -502,7 +588,7 @@ async function editItem(row: any) {
 function openStatusModal(row: any) {
   selectedRequest.value = row;
   statusForm.value = {
-    status: row.status === "pending" ? "approved" : (row.status || "approved"),
+    status: row.status === "pending" ? "approved" : row.status || "approved",
     approvalNote: row.approvalNote || "",
   };
   showStatusModal.value = true;
@@ -514,7 +600,11 @@ async function submitStatusUpdate() {
 
   isLoadingStatusSave.value = true;
   attendanceRequestSvc
-    .updateStatus(selectedRequest.value.id, statusForm.value.status, statusForm.value.approvalNote)
+    .updateStatus(
+      selectedRequest.value.id,
+      statusForm.value.status,
+      statusForm.value.approvalNote,
+    )
     .then(() => {
       swal.toast("Status pengajuan berhasil diperbarui", "success");
       showStatusModal.value = false;
@@ -549,7 +639,18 @@ async function deleteItem(row: any) {
 }
 
 async function exportItem() {
-  const { q, sortBy, sortType, institutionId, positionId, departmentId, attendanceTypeId, status, startDate, endDate } = route.query;
+  const {
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    positionId,
+    departmentId,
+    attendanceTypeId,
+    status,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   const response: any = await attendanceRequestSvc.retrieve({

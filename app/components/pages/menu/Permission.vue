@@ -2,7 +2,7 @@
   <div class="px-4">
     <div class="flex items-end gap-4 mb-6">
       <div class="w-64">
-        <UiSelect
+        <UiAutocomplete
           v-model="filter.roleId"
           :options="listRole"
           label="Role"
@@ -12,8 +12,8 @@
           @change="handleRoleChange"
         />
       </div>
-      <UiButton 
-        color="primary" 
+      <UiButton
+        color="primary"
         :loading="isLoading"
         :disabled="!filter.roleId"
         @click="save"
@@ -27,22 +27,34 @@
       <table class="w-full border-collapse">
         <thead>
           <tr class="bg-slate-50 dark:bg-slate-700/50">
-            <th class="px-4 py-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-100">
+            <th
+              class="px-4 py-3 text-left text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-100"
+            >
               Menu
             </th>
-            <th class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24">
+            <th
+              class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24"
+            >
               Main Page
             </th>
-            <th class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24">
+            <th
+              class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24"
+            >
               View
             </th>
-            <th class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24">
+            <th
+              class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24"
+            >
               Create
             </th>
-            <th class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24">
+            <th
+              class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24"
+            >
               Update
             </th>
-            <th class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24">
+            <th
+              class="px-4 py-3 text-center text-sm font-semibold text-slate-700 dark:text-slate-200 border-b border-slate-200 dark:border-slate-600 w-24"
+            >
               Delete
             </th>
           </tr>
@@ -50,96 +62,136 @@
         <tbody>
           <template v-for="menu in listMenu" :key="menu.id">
             <!-- Parent Menu -->
-            <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors bg-slate-100/50 dark:bg-slate-800/50">
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700">
+            <tr
+              class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors bg-slate-100/50 dark:bg-slate-800/50"
+            >
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700"
+              >
                 <div class="flex items-center gap-3">
-                  <UiIcon :name="menu.icon || 'IconFolder'" type="tabler" size="lg" color="black" />
-                  <span class="text-sm text-slate-700 dark:text-slate-200">{{ menu.name }}</span>
+                  <UiIcon
+                    :name="menu.icon || 'IconFolder'"
+                    type="tabler"
+                    size="lg"
+                    color="black"
+                  />
+                  <span class="text-sm text-slate-700 dark:text-slate-200">{{
+                    menu.name
+                  }}</span>
                 </div>
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiRadio 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiRadio
                   v-model="mainPageId"
                   :value="menu.menuId"
                   name="mainPage"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="menu.viewVisible"
-                  v-model="menu.view" 
+                  v-model="menu.view"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="menu.createVisible"
-                  v-model="menu.create" 
+                  v-model="menu.create"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="menu.updateVisible"
-                  v-model="menu.update" 
+                  v-model="menu.update"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="menu.deleteVisible"
-                  v-model="menu.delete" 
+                  v-model="menu.delete"
                   :disabled="!filter.roleId"
                 />
               </td>
             </tr>
-            
+
             <!-- Child Menus -->
-            <tr 
-              v-for="child in menu.children" 
+            <tr
+              v-for="child in menu.children"
               :key="child.id"
               class="hover:bg-slate-50 dark:hover:bg-slate-700/30 transition-colors"
             >
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700">
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700"
+              >
                 <div class="flex items-center gap-3 pl-8">
-                  <UiIcon :name="child.icon || 'IconCircle'" type="tabler" size="lg" color="black" />
-                  <span class="text-sm text-slate-700 dark:text-slate-300">{{ child.name }}</span>
+                  <UiIcon
+                    :name="child.icon || 'IconCircle'"
+                    type="tabler"
+                    size="lg"
+                    color="black"
+                  />
+                  <span class="text-sm text-slate-700 dark:text-slate-300">{{
+                    child.name
+                  }}</span>
                 </div>
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiRadio 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiRadio
                   v-model="mainPageId"
                   :value="child.menuId"
                   name="mainPage"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="child.viewVisible"
-                  v-model="child.view" 
+                  v-model="child.view"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="child.createVisible"
-                  v-model="child.create" 
+                  v-model="child.create"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="child.updateVisible"
-                  v-model="child.update" 
+                  v-model="child.update"
                   :disabled="!filter.roleId"
                 />
               </td>
-              <td class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center">
-                <UiCheckbox 
+              <td
+                class="px-4 py-3 border-b border-slate-200 dark:border-slate-700 text-center"
+              >
+                <UiCheckbox
                   v-if="child.deleteVisible"
-                  v-model="child.delete" 
+                  v-model="child.delete"
                   :disabled="!filter.roleId"
                 />
               </td>
@@ -147,19 +199,16 @@
           </template>
         </tbody>
       </table>
-      
+
       <!-- Empty State -->
-      <div 
-        v-if="listMenu.length === 0 && filter.roleId" 
+      <div
+        v-if="listMenu.length === 0 && filter.roleId"
         class="text-center py-8 text-slate-400"
       >
         Tidak ada data menu
       </div>
-      
-      <div 
-        v-if="!filter.roleId" 
-        class="text-center py-8 text-slate-400"
-      >
+
+      <div v-if="!filter.roleId" class="text-center py-8 text-slate-400">
         Pilih role untuk melihat permission
       </div>
     </div>
@@ -210,20 +259,22 @@ onMounted(() => {
 
 // Load all roles
 function loadAllRole() {
-  roleSvc.retrieveAll({})
-    .then((res: any) => {
-      listRole.value = res.data || [];
-    });
+  roleSvc.retrieveAll({}).then((res: any) => {
+    listRole.value = res.data || [];
+  });
 }
 
 // Handle role change via watch
-watch(() => filter.value.roleId, (newVal) => {
-  if (newVal) {
-    loadMenus();
-  } else {
-    listMenu.value = [];
-  }
-});
+watch(
+  () => filter.value.roleId,
+  (newVal) => {
+    if (newVal) {
+      loadMenus();
+    } else {
+      listMenu.value = [];
+    }
+  },
+);
 
 function handleRoleChange(role: any) {
   if (role) loadMenus();
@@ -231,7 +282,8 @@ function handleRoleChange(role: any) {
 
 // Load menus with permissions
 function loadMenus() {
-  menuSvc.retrieveRoleMenuTrx({
+  menuSvc
+    .retrieveRoleMenuTrx({
       roleId: filter.value.roleId,
     })
     .then((response: any) => {
@@ -317,7 +369,7 @@ async function loadMenuStore() {
 // Save permissions
 function save() {
   if (!filter.value.roleId) {
-    swal.warning('Peringatan', 'Pilih role terlebih dahulu');
+    swal.warning("Peringatan", "Pilih role terlebih dahulu");
     return;
   }
 
@@ -361,10 +413,11 @@ function save() {
   });
 
   isLoading.value = true;
-  menuSvc.CreateBulkRoleMenu({ data: menu })
+  menuSvc
+    .CreateBulkRoleMenu({ data: menu })
     .then(() => {
       isLoading.value = false;
-      swal.toast('Permission berhasil disimpan', 'success');
+      swal.toast("Permission berhasil disimpan", "success");
       loadMenus();
       loadMenuStore();
     })

@@ -4,6 +4,7 @@
 
     <!-- Employee Attendance Request List with Table (Web) & Card (Mobile) -->
     <TableListCardModalFilter
+      permissionTag="ATTENDANCE_REQUEST"
       title="Daftar Pengajuan Izin"
       subtitle=""
       defaultSortBy="createdAt"
@@ -233,6 +234,7 @@ const actions = computed(() => [
     tooltip: "Ubah",
     emit: "editItem",
     disabled: (item: any) => !!item.status && String(item.status).toLowerCase() !== "pending",
+    permission: "UPDATE",
   },
   {
     key: "delete",
@@ -242,6 +244,7 @@ const actions = computed(() => [
     tooltip: "Hapus",
     emit: "deleteItem",
     disabled: (item: any) => !!item.status && String(item.status).toLowerCase() !== "pending",
+    permission: "DELETE",
   },
 ]);
 
@@ -253,6 +256,7 @@ const actionToolbars = computed(() => [
     tooltip: "Buat Pengajuan Baru",
     emit: "addItem",
     type: "default" as const,
+    permission: "CREATE",
   },
   // {
   //   key: "exportItem",

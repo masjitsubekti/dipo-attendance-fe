@@ -4,6 +4,7 @@
 
     <!-- Approval Attendance Request List with Table (Web) & Card (Mobile) -->
     <TableListCardModalFilter
+      permissionTag="APPROVAL_REQUEST"
       title="Approval Pengajuan Izin"
       defaultSortBy="createdAt"
       :headers="headers"
@@ -502,6 +503,7 @@ const actions = computed(() => [
     tooltip: "Approval",
     emit: "processApproval",
     show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
 ]);
 

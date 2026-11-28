@@ -4,6 +4,7 @@
 
     <!-- Main Table List Modal Filter -->
     <TableListModalFilter
+      permissionTag="ATTENDANCE_MANUAL"
       :title="tableTitle"
       headerClass="bg-primary-600 dark:bg-primary-700 text-white"
       defaultSortBy="createdAt"
@@ -373,6 +374,7 @@ const actions = computed(() => [
     color: "#3b82f6",
     tooltip: "Riwayat Log / Audit Trail",
     emit: "showLogs",
+    permission: "VIEW",
   },
   {
     key: "edit",
@@ -381,6 +383,7 @@ const actions = computed(() => [
     tooltip: "Ubah",
     emit: "editItem",
     show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
   {
     key: "delete",
@@ -389,6 +392,7 @@ const actions = computed(() => [
     tooltip: "Hapus",
     emit: "deleteItem",
     show: (item: any) => canModifyItem(item),
+    permission: "DELETE",
   },
 ]);
 
@@ -400,6 +404,7 @@ const actionToolbars = computed(() => [
     tooltip: "Input Presensi Manual",
     emit: "addItem",
     type: "default" as const,
+    permission: "CREATE",
   },
   {
     key: "exportItem",

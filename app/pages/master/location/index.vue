@@ -3,6 +3,7 @@
     <LayoutBreadcrumb :items="breadcrumbs" />
 
     <TableList
+      permissionTag="LOCATION"
       :title="tableTitle"
       defaultSortBy="createdAt"
       :headers="headers"
@@ -411,12 +412,12 @@ const filterSchema = computed(() => {
 });
 
 const actions = computed(() => [
-  { key: "edit", icon: "mdi-pencil", color: "#f59e0b", tooltip: "Ubah", emit: "editItem", show: (item: any) => canModifyItem(item) },
-  { key: "delete", icon: "mdi-delete", color: "#ef4444", tooltip: "Hapus", emit: "deleteItem", show: (item: any) => canModifyItem(item) },
+  { key: "edit", icon: "mdi-pencil", color: "#f59e0b", tooltip: "Ubah", emit: "editItem", show: (item: any) => canModifyItem(item), permission: "UPDATE" },
+  { key: "delete", icon: "mdi-delete", color: "#ef4444", tooltip: "Hapus", emit: "deleteItem", show: (item: any) => canModifyItem(item), permission: "DELETE" },
 ]);
 
 const actionToolbars = computed(() => [
-  { key: "addItem", icon: "mdi-plus-circle-outline", color: "primary", tooltip: "Tambah", emit: "addItem", type: "default" as const },
+  { key: "addItem", icon: "mdi-plus-circle-outline", color: "primary", tooltip: "Tambah", emit: "addItem", type: "default" as const, permission: "CREATE" },
   { key: "exportItem", icon: "mdi-file-excel", color: "white", tooltip: "Export", emit: "exportItem" },
 ]);
 

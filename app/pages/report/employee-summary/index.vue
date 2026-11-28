@@ -5,6 +5,7 @@
 
     <!-- Main Table List Modal Filter -->
     <TableListModalFilter
+      permissionTag="ATTENDANCE"
       title="Laporan Rekapitulasi Presensi"
       defaultSortBy="name"
       :headers="headers"

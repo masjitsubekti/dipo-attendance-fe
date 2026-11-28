@@ -22,7 +22,7 @@
             item-title="name"
             placeholder="Pilih Institusi"
             clearable
-            @update:model-value="handleRefreshItems"
+            @change="handleInstitutionChange"
           />
         </UiCol>
 
@@ -34,7 +34,7 @@
             item-title="name"
             placeholder="Pilih Departemen"
             clearable
-            @update:model-value="handleRefreshItems"
+            @change="handleRefreshItems"
           />
         </UiCol>
 
@@ -46,7 +46,7 @@
             item-title="name"
             placeholder="Pilih Jabatan"
             clearable
-            @update:model-value="handleRefreshItems"
+            @change="handleRefreshItems"
           />
         </UiCol>
 
@@ -291,19 +291,35 @@ function initFilter() {
   loadDropdowns()
 }
 
+async function loadInstitutionDependentDropdowns() {
+  const instId = authStore.userInstitutionId ?? (filterLocal.value.institutionId || undefined)
+  await Promise.all([
+    deptSvc.retrieveAll({ institutionId: instId }).then((res: any) => {
+      listDepartment.value = res.data || []
+    }).catch(() => {}),
+    posSvc.retrieveAll({ institutionId: instId }).then((res: any) => {
+      listPosition.value = res.data || []
+    }).catch(() => {}),
+  ])
+}
+
 async function loadDropdowns() {
+  const promises: Promise<any>[] = [loadInstitutionDependentDropdowns()]
   if (authStore.showInstitutionField) {
-    instSvc.all().then((res: any) => {
-      listInstitution.value = res.data || []
-    })
+    promises.push(
+      instSvc.retrieveAll().then((res: any) => {
+        listInstitution.value = res.data || []
+      }).catch(() => {}),
+    )
   }
-  const instId = authStore.userInstitutionId ?? filterLocal.value.institutionId
-  deptSvc.all({ institutionId: instId }).then((res: any) => {
-    listDepartment.value = res.data || []
-  })
-  posSvc.all({ institutionId: instId }).then((res: any) => {
-    listPosition.value = res.data || []
-  })
+  await Promise.all(promises)
+}
+
+function handleInstitutionChange() {
+  filterLocal.value.departmentId = null
+  filterLocal.value.positionId = null
+  loadInstitutionDependentDropdowns()
+  handleRefreshItems()
 }
 
 function loadData() {

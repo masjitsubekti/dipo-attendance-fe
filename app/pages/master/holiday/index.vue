@@ -3,6 +3,7 @@
     <LayoutBreadcrumb :items="breadcrumbs" />
 
     <TableList
+      permissionTag="HOLIDAY"
       :title="tableTitle"
       defaultSortBy="createdAt"
       :headers="headers"
@@ -29,16 +30,19 @@
       <!-- Custom render for isNational -->
       <template v-slot:[`item.isNational`]="{ value }">
         <UiBadge :variant="value ? 'primary' : 'info'">
-          {{ value ? 'Nasional' : 'Lokal / Khusus' }}
+          {{ value ? "Nasional" : "Lokal / Khusus" }}
         </UiBadge>
       </template>
 
       <!-- Custom render for institutionName -->
       <template v-slot:[`item.institutionName`]="{ item, value }">
-        <UiBadge v-if="item.isNational || !item.institutionId" variant="primary">
+        <UiBadge
+          v-if="item.isNational || !item.institutionId"
+          variant="primary"
+        >
           Nasional / Semua
         </UiBadge>
-        <span v-else>{{ value || '-' }}</span>
+        <span v-else>{{ value || "-" }}</span>
       </template>
     </TableList>
 
@@ -244,7 +248,7 @@ const filterSchema = computed(() => {
       type: "search" as const,
       placeholder: "Cari (Tekan Enter)",
       colMd: 4,
-    }
+    },
   );
 
   return schema;
@@ -257,7 +261,8 @@ const actions = computed(() => [
     color: "#f59e0b",
     tooltip: "Ubah",
     emit: "editItem",
-    show: (item: any) => canModifyItem(item) && !item.isNational,
+    show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
   {
     key: "delete",
@@ -265,7 +270,8 @@ const actions = computed(() => [
     color: "#ef4444",
     tooltip: "Hapus",
     emit: "deleteItem",
-    show: (item: any) => canModifyItem(item) && !item.isNational,
+    show: (item: any) => canModifyItem(item),
+    permission: "DELETE",
   },
 ]);
 
@@ -277,6 +283,7 @@ const actionToolbars = computed(() => [
     tooltip: "Tambah",
     emit: "addItem",
     type: "default" as const,
+    permission: "CREATE",
   },
   {
     key: "exportItem",
@@ -307,7 +314,15 @@ async function loadInstitutions() {
 }
 
 async function loadAll() {
-  const { pageNumber, pageSize, q, sortBy, sortType, isNational, institutionId } = route.query;
+  const {
+    pageNumber,
+    pageSize,
+    q,
+    sortBy,
+    sortType,
+    isNational,
+    institutionId,
+  } = route.query;
   isLoading.value = true;
 
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
@@ -352,8 +367,9 @@ async function editItem(row: any) {
     if (res.data?.id) {
       editedItem.value = {
         ...res.data,
-        institutionId: res.data.institutionId ?? (authStore.userInstitutionId ?? null),
-        date: res.data.date ? formatDate(res.data.date, 'YYYY-MM-DD') : '',
+        institutionId:
+          res.data.institutionId ?? authStore.userInstitutionId ?? null,
+        date: res.data.date ? formatDate(res.data.date, "YYYY-MM-DD") : "",
         isNational: Boolean(res.data.isNational),
       };
       isEditing.value = true;
@@ -383,9 +399,7 @@ async function onSubmit() {
     .save(editedItem.value)
     .then(() => {
       swal.toast(
-        isEditing.value
-          ? "Data berhasil diperbarui"
-          : "Data berhasil disimpan",
+        isEditing.value ? "Data berhasil diperbarui" : "Data berhasil disimpan",
         "success",
       );
       handleClose();
@@ -398,7 +412,7 @@ async function onSubmit() {
 }
 
 async function deleteItem(row: any) {
-  const titleText = row.title || formatDateTemplate(row.date, 'short');
+  const titleText = row.title || formatDateTemplate(row.date, "short");
   const result = await swal.confirmDelete(titleText, {
     title: "Hapus Data Hari Libur",
     text: `Apakah Anda yakin ingin menghapus data "${titleText}"?`,

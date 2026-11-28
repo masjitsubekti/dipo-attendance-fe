@@ -3,6 +3,7 @@
     <LayoutBreadcrumb :items="breadcrumbs" />
 
     <TableList
+      permissionTag="PERSON"
       :title="tableTitle"
       defaultSortBy="createdAt"
       :headers="headers"
@@ -163,6 +164,7 @@ const actions = computed(() => [
     tooltip: "Ubah",
     emit: "editItem",
     show: (item: any) => canModifyItem(item),
+    permission: "UPDATE",
   },
   {
     key: "delete",
@@ -171,6 +173,7 @@ const actions = computed(() => [
     tooltip: "Hapus",
     emit: "deleteItem",
     show: (item: any) => canModifyItem(item),
+    permission: "DELETE",
   },
 ]);
 
@@ -182,6 +185,7 @@ const actionToolbars = computed(() => [
     tooltip: "Tambah",
     emit: "addItem",
     type: "default" as const,
+    permission: "CREATE",
   },
   {
     key: "exportItem",

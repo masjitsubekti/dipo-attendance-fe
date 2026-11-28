@@ -15,6 +15,7 @@
       :actionToolbars="actionToolbars"
       :actionLoading="{ exportItem: isExporting }"
       @fetchData="loadAll"
+      @detailItem="detailItem"
       @addItem="addItem"
       @editItem="editItem"
       @deleteItem="deleteItem"
@@ -158,6 +159,14 @@ const filterSchema = computed(() => {
 
 const actions = computed(() => [
   {
+    key: "detail",
+    icon: "mdi-eye",
+    color: "#0284c7",
+    tooltip: "Detail",
+    emit: "detailItem",
+    permission: "VIEW",
+  },
+  {
     key: "edit",
     icon: "mdi-pencil",
     color: "#f59e0b",
@@ -274,6 +283,10 @@ async function loadAll() {
     .finally(() => {
       isLoading.value = false;
     });
+}
+
+function detailItem(row: any) {
+  router.push(`/master/person/detail?id=${row.id}`);
 }
 
 function addItem() {

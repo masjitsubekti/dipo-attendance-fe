@@ -8,6 +8,10 @@ const workShiftPatternService = () => {
     return api.get(url, { params: req });
   }
 
+  async function retrieveLatest(req: any) {
+    return api.get(url + '/latest', { params: req });
+  }
+
   async function retrieveAll(req?: any) {
     return api.get(url + '/all', { params: req });
   }
@@ -38,6 +42,7 @@ const workShiftPatternService = () => {
 
   return {
     retrieve,
+    retrieveLatest,
     retrieveAll,
     retrieveById,
     save,

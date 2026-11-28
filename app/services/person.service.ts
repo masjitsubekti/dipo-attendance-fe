@@ -10,6 +10,12 @@ const personService = () => {
         });
     }
 
+    async function retrieveWithLatestShift(req: any) {
+        return api.get(`${url}/with-latest-shift`, {
+            params: req,
+        });
+    }
+
     async function retrieveAll(req: any) {
         return api.get(`${url}/all`, {
             params: req,
@@ -56,6 +62,7 @@ const personService = () => {
 
     return {
         retrieve,
+        retrieveWithLatestShift,
         retrieveAll,
         retrieveById,
         save,

@@ -24,16 +24,30 @@
       <template v-slot:['item.effectiveFrom']="{ value }">
         {{ formatDate(value) }}
       </template>
-
-      <template v-slot:['item.effectiveUntil']="{ value }">
-        {{ value ? formatDate(value) : '-' }}
-      </template>
     </TableList>
 
     <!-- Modal Form (Bulk / Single Assign) -->
-    <UiModal v-model="showDialog" :title="dialogTitle" persistent :size="isEditing ? 'lg' : 'xl'">
+    <UiModal 
+      v-model="showDialog" 
+      :title="dialogTitle" 
+      persistent 
+      :size="isEditing ? 'lg' : '2xl'"
+    >
       <UiForm ref="formRef">
         <div class="space-y-4">
+          <UiRow>
+            <UiCol cols="12" :md="isEditing ? '12' : '6'">
+              <UiDatePicker
+                v-model="editedItem.effectiveFrom"
+                mode="date"
+                label="Tanggal Efektif Mulai"
+                placeholder="Pilih Tanggal Mulai"
+                required
+                :rules="[(v) => !!v || 'Wajib diisi']"
+              />
+            </UiCol>
+          </UiRow>
+
           <UiRow v-if="isEditing">
             <UiCol cols="12" md="12">
               <UiAutocomplete
@@ -45,28 +59,6 @@
                 item-title="name"
                 required
                 :rules="[(v) => !!v || 'Wajib diisi']"
-              />
-            </UiCol>
-          </UiRow>
-
-          <UiRow>
-            <UiCol cols="12" md="6">
-              <UiDatePicker
-                v-model="editedItem.effectiveFrom"
-                mode="date"
-                label="Tanggal Efektif Mulai"
-                placeholder="Pilih Tanggal Mulai"
-                required
-                :rules="[(v) => !!v || 'Wajib diisi']"
-              />
-            </UiCol>
-            <UiCol cols="12" md="6">
-              <UiDatePicker
-                v-model="editedItem.effectiveUntil"
-                mode="date"
-                label="Tanggal Efektif Selesai"
-                placeholder="Pilih Tanggal Selesai (Opsional)"
-                clearable
               />
             </UiCol>
           </UiRow>
@@ -126,6 +118,16 @@
                 </span>
               </template>
 
+              <template #cell-latestShiftName="{ row: item }">
+                <div v-if="item.latestShiftName" class="space-y-0.5">
+                  {{ item.latestShiftName }}
+                  <p v-if="item.latestEffectiveFrom" class="text-[11px] text-slate-500 dark:text-slate-400">
+                    Mulai {{ formatDate(item.latestEffectiveFrom) }}
+                  </p>
+                </div>
+                <span v-else class="text-xs italic text-slate-400">Belum ada</span>
+              </template>
+
               <template #cell-shiftId="{ row: item }">
                 <UiAutocomplete
                   v-model="item.shiftId"
@@ -134,7 +136,6 @@
                   :options="getShiftOptionsForPerson(item)"
                   item-value="id"
                   item-title="name"
-                  size="sm"
                   required
                   :rules="[(v) => !!v || 'Wajib diisi']"
                 />
@@ -174,11 +175,11 @@
     </UiModal>
 
     <!-- Person Lookup Modal Component -->
-    <DialogPersonLookup
+    <DialogPersonWithShiftLookup
       v-model="showPersonLookup"
       :multiple="true"
       title="Pilih Pegawai untuk Penugasan Shift"
-      :exclude-ids="selectedPersons.map(p => p.id)"
+      :exclude-ids="selectedPersons.map((p: any) => p.id)"
       @add-to-queue="handleSelectedPersonsFromLookup"
     />
   </div>
@@ -189,7 +190,7 @@ import workShiftPatternService from "@/services/work-shift-pattern.service";
 import workShiftService from "@/services/work-shift.service";
 import personService from "@/services/person.service";
 import institutionService from "@/services/institution.service";
-import DialogPersonLookup from "@/components/dialog/PersonLookup.vue";
+import DialogPersonWithShiftLookup from "@/components/dialog/PersonWithShiftLookup.vue";
 import { useAuthStore } from "@/stores/auth";
 import { usePermission } from "@/composables/usePermission";
 import { useSwal } from "~/composables/useSwal";
@@ -266,22 +267,22 @@ const breadcrumbs = computed(() => [
 ]);
 
 const selectedPersonsHeaders = computed(() => [
-  { key: "no", label: "No", sortable: false, width: "6%" },
-  { key: "nip", label: "NIP", sortable: false, width: "18%" },
-  { key: "name", label: "Nama Pegawai", sortable: false, width: "30%" },
-  { key: "shiftId", label: "Shift / Jam Kerja", sortable: false, width: "36%" },
-  { key: "actions", label: "Aksi", align: "center", width: "10%" },
+  { key: "no", label: "No", sortable: false, width: "5%" },
+  { key: "nip", label: "NIP", sortable: false, width: "10%" },
+  { key: "name", label: "Nama Pegawai", sortable: false, width: "15%" },
+  { key: "latestShiftName", label: "Jam Kerja Terakhir", sortable: false, width: "20%" },
+  { key: "shiftId", label: "Shift / Jam Kerja Baru", sortable: false, width: "30%" },
+  { key: "actions", label: "Aksi", align: "center", width: "5%" },
 ]);
 
 const headers = computed(() => [
+  { key: "personNip", title: "NIP", sortable: true },
+  { key: "personName", title: "Nama Pegawai", sortable: true },
   ...(authStore.showInstitutionField
     ? [{ key: "institutionName", title: "Institusi", sortable: true }]
     : []),
-  { key: "personNip", title: "NIP", sortable: true },
-  { key: "personName", title: "Nama Pegawai", sortable: true },
   { key: "shiftName", title: "Shift / Jam Kerja", sortable: true },
   { key: "effectiveFrom", title: "Berlaku Mulai", sortable: true },
-  { key: "effectiveUntil", title: "Berlaku Selesai", sortable: true },
   { key: "actions", title: "Aksi", align: "center", width: "10%" },
 ]);
 
@@ -449,7 +450,7 @@ async function loadAll() {
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   await patternSvc
-    .retrieve({
+    .retrieveLatest({
       q: q,
       pageSize: pageSize ? pageSize : itemPerPage.value,
       pageNumber: pageNumber ? pageNumber : 1,
@@ -542,7 +543,6 @@ async function saveItem() {
     ? editedItem.value
     : {
         effectiveFrom: editedItem.value.effectiveFrom,
-        effectiveUntil: editedItem.value.effectiveUntil,
         items: selectedPersons.value.map((p: any) => ({
           personId: p.id,
           shiftId: p.shiftId,
@@ -560,7 +560,7 @@ async function saveItem() {
       loadAll();
     })
     .catch((err: any) => {
-      swal.toast(err.response?._data?.error || "Gagal menyimpan penugasan shift", "error");
+      console.error(err)
     })
     .finally(() => {
       isLoadingSave.value = false;
@@ -592,7 +592,7 @@ async function exportItem() {
 
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
-  const response: any = await patternSvc.retrieve({
+  const response: any = await patternSvc.retrieveLatest({
     q: q,
     pageSize: 1,
     pageNumber: 1,
@@ -621,7 +621,6 @@ async function exportItem() {
       { header: "Nama Pegawai", key: "personName", width: 35 },
       { header: "Shift / Jam Kerja", key: "shiftName", width: 35 },
       { header: "Tanggal Efektif Mulai", key: "effectiveFrom", width: 25 },
-      { header: "Tanggal Efektif Selesai", key: "effectiveUntil", width: 25 },
     ],
   });
 }

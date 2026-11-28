@@ -54,7 +54,7 @@
                 v-model="editedItem.shiftId"
                 label="Shift / Jam Kerja"
                 placeholder="Pilih Shift"
-                :options="listShift"
+                :options="editShiftOptions"
                 item-value="id"
                 item-title="name"
                 required
@@ -75,6 +75,7 @@
                 item-title="name"
                 required
                 :rules="[(v) => !!v || 'Wajib diisi']"
+                @change="handleEditPersonChange"
               />
             </UiCol>
           </UiRow>
@@ -487,6 +488,24 @@ function getShiftOptionsForPerson(person: any) {
   return listShift.value.filter(
     (s: any) => !s.institutionId || Number(s.institutionId) === Number(person.institutionId)
   );
+}
+
+const selectedEditPerson = computed(() => {
+  if (!editedItem.value?.personId) return null;
+  return listPerson.value.find((p: any) => Number(p.id) === Number(editedItem.value.personId)) || null;
+});
+
+const editShiftOptions = computed(() => {
+  const instId = selectedEditPerson.value?.institutionId ?? editedItem.value?.institutionId ?? null;
+  return getShiftOptionsForPerson({ institutionId: instId });
+});
+
+function handleEditPersonChange() {
+  if (!editedItem.value?.shiftId) return;
+  const stillValid = editShiftOptions.value.some((s: any) => String(s.id) === String(editedItem.value.shiftId));
+  if (!stillValid) {
+    editedItem.value.shiftId = null;
+  }
 }
 
 function handleSelectedPersonsFromLookup(persons: any[]) {

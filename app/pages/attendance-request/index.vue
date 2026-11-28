@@ -277,6 +277,7 @@ const breadcrumbs = computed(() => [
 const headers = computed(() => [
   { key: "personNip", title: "NIP", sortable: true },
   { key: "personName", title: "Nama Pegawai", sortable: true },
+  { key: "institutionName", title: "Institusi", sortable: true },
   { key: "attendanceTypeName", title: "Jenis Izin", sortable: true },
   { key: "startDate", title: "Mulai", sortable: true },
   { key: "endDate", title: "Selesai", sortable: true },

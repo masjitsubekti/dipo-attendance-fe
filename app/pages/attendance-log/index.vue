@@ -12,7 +12,14 @@
       :tableData="tableData"
       :loading="isLoading"
       :filterSchema="filterSchema"
-      :filterList="{ listInstitution, listPosition, listDepartment, listAttendanceType, listStatus, listMode }"
+      :filterList="{
+        listInstitution,
+        listPosition,
+        listDepartment,
+        listAttendanceType,
+        listStatus,
+        listMode,
+      }"
       :actions="actions"
       :actionToolbars="actionToolbars"
       :actionLoading="{ exportItem: isExporting }"
@@ -29,14 +36,18 @@
 
       <!-- Checkin Time Column (HH:mm) -->
       <template v-slot:[`item.checkinTime`]="{ value }">
-        <span class="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+        <span
+          class="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+        >
           {{ formatTimeOnly(value) }}
         </span>
       </template>
 
       <!-- Checkout Time Column (HH:mm) -->
       <template v-slot:[`item.checkoutTime`]="{ value }">
-        <span class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">
+        <span
+          class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400"
+        >
           {{ formatTimeOnly(value) }}
         </span>
       </template>
@@ -50,7 +61,11 @@
 
       <!-- Late Minutes Column -->
       <template v-slot:[`item.lateMinutes`]="{ value }">
-        <span v-if="value > 0" class="font-mono text-xs font-semibold text-rose-600 dark:text-rose-400" :title="`${value} menit`">
+        <span
+          v-if="value > 0"
+          class="font-mono text-xs font-semibold text-rose-600 dark:text-rose-400"
+          :title="`${value} menit`"
+        >
           {{ formatMinutes(value) }}
         </span>
         <span v-else class="text-slate-400 font-mono text-xs">—</span>
@@ -58,7 +73,11 @@
 
       <!-- Early Leave Minutes Column -->
       <template v-slot:[`item.earlyLeaveMinutes`]="{ value }">
-        <span v-if="value > 0" class="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400" :title="`${value} menit`">
+        <span
+          v-if="value > 0"
+          class="font-mono text-xs font-semibold text-amber-600 dark:text-amber-400"
+          :title="`${value} menit`"
+        >
           {{ formatMinutes(value) }}
         </span>
         <span v-else class="text-slate-400 font-mono text-xs">—</span>
@@ -66,7 +85,11 @@
 
       <!-- Overtime Minutes Column -->
       <template v-slot:[`item.overtimeMinutes`]="{ value }">
-        <span v-if="value > 0" class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400" :title="`${value} menit`">
+        <span
+          v-if="value > 0"
+          class="font-mono text-xs font-semibold text-emerald-600 dark:text-emerald-400"
+          :title="`${value} menit`"
+        >
           {{ formatMinutes(value) }}
         </span>
         <span v-else class="text-slate-400 font-mono text-xs">—</span>
@@ -75,23 +98,22 @@
       <!-- Mode Column (Presensi Mandiri vs Dispensasi) -->
       <template v-slot:[`item.mode`]="{ value }">
         <UiBadge :variant="value === 'manual' ? 'warning' : 'info'" size="sm">
-          {{ value === 'manual' ? 'Dispensasi' : 'Presensi' }}
+          {{ value === "manual" ? "Dispensasi" : "Presensi" }}
         </UiBadge>
       </template>
 
       <!-- Status Column -->
       <template v-slot:[`item.status`]="{ item }">
-        <UiBadge :variant="getStatusBadgeVariant(item.status, item.checkoutTime)">
+        <UiBadge
+          :variant="getStatusBadgeVariant(item.status, item.checkoutTime)"
+        >
           {{ parseStatus(item.status, item.checkoutTime) }}
         </UiBadge>
       </template>
     </TableListModalFilter>
 
     <!-- Maps Presensi Modal Component -->
-    <AttendanceLogMapModal
-      v-model="showMapsModal"
-      :item="selectedItem"
-    />
+    <AttendanceLogMapModal v-model="showMapsModal" :item="selectedItem" />
   </div>
 </template>
 
@@ -181,12 +203,17 @@ const headers = computed(() => [
   { key: "attendanceDate", title: "Tanggal", sortable: true },
   { key: "personNip", title: "NIP", sortable: true },
   { key: "personName", title: "Nama", sortable: true },
-  // { key: "institutionName", title: "Institusi", sortable: true },
+  { key: "institutionName", title: "Institusi", sortable: true },
   { key: "checkinTime", title: "Masuk", sortable: true, align: "center" },
   { key: "checkoutTime", title: "Pulang", sortable: true, align: "center" },
   { key: "attendanceType", title: "Jenis Kehadiran", sortable: true },
   { key: "lateMinutes", title: "Terlambat", sortable: true, align: "center" },
-  { key: "earlyLeaveMinutes", title: "Pulang Cepat", sortable: true, align: "center" },
+  {
+    key: "earlyLeaveMinutes",
+    title: "Pulang Cepat",
+    sortable: true,
+    align: "center",
+  },
   { key: "status", title: "Status", sortable: true, align: "center" },
   { key: "mode", title: "Mode", sortable: true, align: "center" },
   { key: "actions", title: "Aksi", align: "center", width: "6%" },
@@ -360,7 +387,10 @@ const parseStatus = (status: string | null, checkoutTime?: any) => {
   return status;
 };
 
-const getStatusBadgeVariant = (status: string | null, checkoutTime?: any): "success" | "warning" | "danger" | "info" | "default" | "primary" => {
+const getStatusBadgeVariant = (
+  status: string | null,
+  checkoutTime?: any,
+): "success" | "warning" | "danger" | "info" | "default" | "primary" => {
   if (!status && checkoutTime) return "success";
   if (!status) return "default";
   const s = status.toLowerCase();
@@ -395,7 +425,21 @@ const loadOptions = async () => {
 };
 
 async function loadAll() {
-  const { pageNumber, pageSize, q, sortBy, sortType, institutionId, positionId, departmentId, attendanceType, status, mode, startDate, endDate } = route.query;
+  const {
+    pageNumber,
+    pageSize,
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    positionId,
+    departmentId,
+    attendanceType,
+    status,
+    mode,
+    startDate,
+    endDate,
+  } = route.query;
   isLoading.value = true;
 
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
@@ -429,7 +473,19 @@ async function loadAll() {
 }
 
 async function exportItem() {
-  const { q, sortBy, sortType, institutionId, positionId, departmentId, attendanceType, status, mode, startDate, endDate } = route.query;
+  const {
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    positionId,
+    departmentId,
+    attendanceType,
+    status,
+    mode,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   const response: any = await logSvc.retrieve({
@@ -461,7 +517,7 @@ async function exportItem() {
     attendanceType: parseAttendanceType(item.attendanceType),
     lateMinutes: formatMinutes(item.lateMinutes),
     earlyLeaveMinutes: formatMinutes(item.earlyLeaveMinutes),
-    mode: item.mode === 'manual' ? 'Dispensasi' : 'Presensi',
+    mode: item.mode === "manual" ? "Dispensasi" : "Presensi",
     status: parseStatus(item.status, item.checkoutTime),
   }));
 

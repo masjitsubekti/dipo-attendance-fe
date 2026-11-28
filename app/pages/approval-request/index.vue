@@ -11,7 +11,12 @@
       :tableData="tableData"
       :loading="isLoading"
       :filterSchema="filterSchema"
-      :filterList="{ listInstitution, listAttendanceType, listStatus, listDepartment }"
+      :filterList="{
+        listInstitution,
+        listAttendanceType,
+        listStatus,
+        listDepartment,
+      }"
       :actions="actions"
       :actionToolbars="actionToolbars"
       :actionLoading="{ exportItem: isExporting }"
@@ -26,7 +31,9 @@
           <span class="font-bold text-slate-800 dark:text-slate-100 text-sm">
             {{ item.personName || "—" }}
           </span>
-          <span class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">
+          <span
+            class="text-[11px] text-slate-500 dark:text-slate-400 font-mono"
+          >
             NIP: {{ item.personNip || "—" }}
           </span>
         </div>
@@ -54,8 +61,14 @@
       <!-- Custom render for approvalNote / reason -->
       <template #item.reason="{ item }">
         <div class="space-y-1">
-          <p class="text-xs text-slate-800 dark:text-slate-200 font-medium">{{ item.reason || '—' }}</p>
-          <div v-if="item.filePath" class="flex items-center gap-1 text-[11px] text-primary-600 dark:text-primary-400 hover:underline cursor-pointer font-medium" @click.stop="openDocumentPreview(item.filePath)">
+          <p class="text-xs text-slate-800 dark:text-slate-200 font-medium">
+            {{ item.reason || "—" }}
+          </p>
+          <div
+            v-if="item.filePath"
+            class="flex items-center gap-1 text-[11px] text-primary-600 dark:text-primary-400 hover:underline cursor-pointer font-medium"
+            @click.stop="openDocumentPreview(item.filePath)"
+          >
             <i class="mdi mdi-paperclip"></i>
             <span>Lihat Lampiran</span>
           </div>
@@ -70,29 +83,51 @@
     </TableListCardModalFilter>
 
     <!-- Modal Change Status / Approval Kepsek -->
-    <UiModal 
-      v-model="showApprovalModal" 
-      title="Approval Pengajuan Izin" 
-      persistent size="lg"
+    <UiModal
+      v-model="showApprovalModal"
+      title="Approval Pengajuan Izin"
+      persistent
+      size="lg"
     >
       <UiForm ref="approvalFormRef">
         <div v-if="selectedRequest" class="space-y-4 mt-[-15px]">
-          <UiTabs v-model="activeModalTab" :tabs="modalTabs" variant="underline">
+          <UiTabs
+            v-model="activeModalTab"
+            :tabs="modalTabs"
+            variant="underline"
+          >
             <!-- TAB 1: Detail Pengajuan -->
             <template #info>
-              <div class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl text-xs space-y-3.5 border border-slate-200/80 dark:border-slate-700/80 mt-3">
+              <div
+                class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl text-xs space-y-3.5 border border-slate-200/80 dark:border-slate-700/80 mt-3"
+              >
                 <!-- Header: Employee Name, Status Badge -->
-                <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/70 pb-3">
+                <div
+                  class="flex items-center justify-between border-b border-slate-200 dark:border-slate-700/70 pb-3"
+                >
                   <div class="flex items-center gap-2.5">
-                    <div class="w-9 h-9 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-base">
+                    <div
+                      class="w-9 h-9 rounded-full bg-primary-100 dark:bg-primary-950/60 text-primary-600 dark:text-primary-400 flex items-center justify-center font-bold text-base"
+                    >
                       <i class="mdi mdi-account-outline"></i>
                     </div>
                     <div>
-                      <h4 class="font-bold text-slate-900 dark:text-white text-sm leading-tight">{{ selectedRequest.personName || "—" }}</h4>
-                      <p class="text-[11px] text-slate-500 dark:text-slate-400 font-mono">NIP: {{ selectedRequest.personNip || "—" }}</p>
+                      <h4
+                        class="font-bold text-slate-900 dark:text-white text-sm leading-tight"
+                      >
+                        {{ selectedRequest.personName || "—" }}
+                      </h4>
+                      <p
+                        class="text-[11px] text-slate-500 dark:text-slate-400 font-mono"
+                      >
+                        NIP: {{ selectedRequest.personNip || "—" }}
+                      </p>
                     </div>
                   </div>
-                  <UiBadge :variant="statusVariant(selectedRequest.status)" class="font-bold text-xs px-2.5 py-1">
+                  <UiBadge
+                    :variant="statusVariant(selectedRequest.status)"
+                    class="font-bold text-xs px-2.5 py-1"
+                  >
                     {{ statusLabel(selectedRequest.status) }}
                   </UiBadge>
                 </div>
@@ -100,51 +135,106 @@
                 <!-- Clean Label-Value Grid using UiRow & UiCol -->
                 <UiRow class="text-xs">
                   <UiCol cols="12" sm="6" md="4">
-                    <span class="text-slate-500 dark:text-slate-400 font-medium">Jenis Izin:</span>
-                    <p class="font-semibold text-primary-600 dark:text-primary-400 mt-0.5">{{ selectedRequest.attendanceTypeName || "—" }}</p>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium"
+                      >Jenis Izin:</span
+                    >
+                    <p
+                      class="font-semibold text-primary-600 dark:text-primary-400 mt-0.5"
+                    >
+                      {{ selectedRequest.attendanceTypeName || "—" }}
+                    </p>
                   </UiCol>
 
                   <UiCol cols="12" sm="6" md="8">
-                    <span class="text-slate-500 dark:text-slate-400 font-medium">Periode Tanggal:</span>
-                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">
+                    <span class="text-slate-500 dark:text-slate-400 font-medium"
+                      >Periode Tanggal:</span
+                    >
+                    <p
+                      class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5"
+                    >
                       <i class="mdi mdi-calendar-range text-slate-400 mr-1"></i>
-                      {{ formatDateOnly(selectedRequest.startDate) }} &nbsp;&mdash;&nbsp; {{ formatDateOnly(selectedRequest.endDate) }}
+                      {{
+                        formatDateOnly(selectedRequest.startDate)
+                      }}
+                      &nbsp;&mdash;&nbsp;
+                      {{ formatDateOnly(selectedRequest.endDate) }}
                     </p>
                   </UiCol>
 
                   <UiCol cols="12" sm="6" md="4">
-                    <span class="text-slate-500 dark:text-slate-400 font-medium">Tipe Durasi:</span>
-                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5 capitalize">{{ parseDurationType(selectedRequest.durationType) }}</p>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium"
+                      >Tipe Durasi:</span
+                    >
+                    <p
+                      class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5 capitalize"
+                    >
+                      {{ parseDurationType(selectedRequest.durationType) }}
+                    </p>
                   </UiCol>
 
                   <UiCol cols="12" sm="6" md="4">
-                    <span class="text-slate-500 dark:text-slate-400 font-medium">Departemen:</span>
-                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">{{ selectedRequest.departmentName || "—" }}</p>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium"
+                      >Departemen:</span
+                    >
+                    <p
+                      class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5"
+                    >
+                      {{ selectedRequest.departmentName || "—" }}
+                    </p>
                   </UiCol>
 
                   <UiCol cols="12" sm="6" md="4">
-                    <span class="text-slate-500 dark:text-slate-400 font-medium">Jabatan:</span>
-                    <p class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5">{{ selectedRequest.positionName || "—" }}</p>
+                    <span class="text-slate-500 dark:text-slate-400 font-medium"
+                      >Jabatan:</span
+                    >
+                    <p
+                      class="font-semibold text-slate-800 dark:text-slate-200 mt-0.5"
+                    >
+                      {{ selectedRequest.positionName || "—" }}
+                    </p>
                   </UiCol>
                 </UiRow>
 
                 <!-- Keterangan / Alasan -->
-                <div class="pt-2.5 border-t border-slate-200 dark:border-slate-700/70">
-                  <span class="text-slate-500 dark:text-slate-400 font-medium">Keterangan / Alasan:</span>
-                  <p class="text-slate-800 dark:text-slate-200 font-normal mt-0.5 whitespace-pre-line">{{ selectedRequest.reason || "—" }}</p>
+                <div
+                  class="pt-2.5 border-t border-slate-200 dark:border-slate-700/70"
+                >
+                  <span class="text-slate-500 dark:text-slate-400 font-medium"
+                    >Keterangan / Alasan:</span
+                  >
+                  <p
+                    class="text-slate-800 dark:text-slate-200 font-normal mt-0.5 whitespace-pre-line"
+                  >
+                    {{ selectedRequest.reason || "—" }}
+                  </p>
                 </div>
 
                 <!-- Lampiran Berkas Preview -->
-                <div v-if="selectedRequest.filePath" class="pt-2 border-t border-slate-200 dark:border-slate-700/70 flex items-center justify-between">
-                  <div class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300">
-                    <i class="mdi mdi-paperclip text-base text-primary-600 dark:text-primary-400"></i>
+                <div
+                  v-if="selectedRequest.filePath"
+                  class="pt-2 border-t border-slate-200 dark:border-slate-700/70 flex items-center justify-between"
+                >
+                  <div
+                    class="flex items-center gap-2 text-xs font-semibold text-slate-700 dark:text-slate-300"
+                  >
+                    <i
+                      class="mdi mdi-paperclip text-base text-primary-600 dark:text-primary-400"
+                    ></i>
                     <span>Lampiran Berkas:</span>
                   </div>
-                  <UiButton size="xs" color="primary" variant="outline" @click="openDocumentPreview(selectedRequest.filePath)">
+                  <UiButton
+                    size="xs"
+                    color="primary"
+                    variant="outline"
+                    @click="openDocumentPreview(selectedRequest.filePath)"
+                  >
                     <i class="mdi mdi-eye mr-1"></i> Lihat Berkas
                   </UiButton>
                 </div>
-                <div v-else class="pt-2 border-t border-slate-200 dark:border-slate-700/70 text-slate-400 dark:text-slate-500 italic">
+                <div
+                  v-else
+                  class="pt-2 border-t border-slate-200 dark:border-slate-700/70 text-slate-400 dark:text-slate-500 italic"
+                >
                   (Tidak ada lampiran berkas)
                 </div>
               </div>
@@ -162,25 +252,45 @@
 
             <!-- TAB 2: Timeline Riwayat Approval -->
             <template #timeline>
-              <div class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl text-sm space-y-4 border border-slate-200/80 dark:border-slate-700/80 mt-3">
-                <h5 class="font-bold text-slate-800 dark:text-slate-200 text-sm mb-4 flex items-center gap-2">
-                  <i class="mdi mdi-timeline-text-outline text-primary-600 dark:text-primary-400 text-base"></i>
+              <div
+                class="p-4 bg-slate-50 dark:bg-slate-800/80 rounded-xl text-sm space-y-4 border border-slate-200/80 dark:border-slate-700/80 mt-3"
+              >
+                <h5
+                  class="font-bold text-slate-800 dark:text-slate-200 text-sm mb-4 flex items-center gap-2"
+                >
+                  <i
+                    class="mdi mdi-timeline-text-outline text-primary-600 dark:text-primary-400 text-base"
+                  ></i>
                   <span>Riwayat Status Pengajuan (Timeline)</span>
                 </h5>
 
-                <div class="relative pl-7 space-y-5 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700">
+                <div
+                  class="relative pl-7 space-y-5 before:absolute before:left-3 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700"
+                >
                   <!-- Item 1: Diajukan -->
                   <div class="relative">
-                    <div class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-950 text-primary-600 dark:text-primary-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800">
+                    <div
+                      class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-primary-100 dark:bg-primary-950 text-primary-600 dark:text-primary-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800"
+                    >
                       <i class="mdi mdi-file-document-edit-outline"></i>
                     </div>
                     <div class="text-sm">
                       <div class="flex items-center justify-between">
-                        <span class="font-bold text-slate-900 dark:text-slate-100">Pengajuan Diajukan</span>
-                        <span class="text-xs text-slate-500 font-mono">{{ formatDateTime(selectedRequest.createdAt) }}</span>
+                        <span
+                          class="font-bold text-slate-900 dark:text-slate-100"
+                          >Pengajuan Diajukan</span
+                        >
+                        <span class="text-xs text-slate-500 font-mono">{{
+                          formatDateTime(selectedRequest.createdAt)
+                        }}</span>
                       </div>
-                      <p class="text-xs text-slate-600 dark:text-slate-400 mt-1">
-                        Oleh: <strong class="text-slate-800 dark:text-slate-200">{{ selectedRequest.personName || "Pegawai" }}</strong>
+                      <p
+                        class="text-xs text-slate-600 dark:text-slate-400 mt-1"
+                      >
+                        Oleh:
+                        <strong class="text-slate-800 dark:text-slate-200">{{
+                          selectedRequest.personName || "Pegawai"
+                        }}</strong>
                       </p>
                     </div>
                   </div>
@@ -189,29 +299,49 @@
                   <div class="relative">
                     <!-- Status Pending -->
                     <template v-if="selectedRequest.status === 'pending'">
-                      <div class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800 animate-pulse">
+                      <div
+                        class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-amber-100 dark:bg-amber-950 text-amber-600 dark:text-amber-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800 animate-pulse"
+                      >
                         <i class="mdi mdi-clock-outline"></i>
                       </div>
                       <div class="text-sm">
-                        <span class="font-bold text-amber-600 dark:text-amber-400">Menunggu Persetujuan</span>
-                        <p class="text-xs text-slate-500 italic mt-1">Pengajuan belum diproses oleh Kepsek / Atasan</p>
+                        <span
+                          class="font-bold text-amber-600 dark:text-amber-400"
+                          >Menunggu Persetujuan</span
+                        >
+                        <p class="text-xs text-slate-500 italic mt-1">
+                          Pengajuan belum diproses oleh Kepsek / Atasan
+                        </p>
                       </div>
                     </template>
 
                     <!-- Status Approved -->
                     <template v-else-if="selectedRequest.status === 'approved'">
-                      <div class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800">
+                      <div
+                        class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-emerald-100 dark:bg-emerald-950 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800"
+                      >
                         <i class="mdi mdi-check-circle"></i>
                       </div>
                       <div class="text-sm space-y-1">
                         <div class="flex items-center justify-between">
-                          <span class="font-bold text-emerald-600 dark:text-emerald-400">Disetujui</span>
-                          <span class="text-xs text-slate-500 font-mono">{{ formatDateTime(selectedRequest.approvedAt) }}</span>
+                          <span
+                            class="font-bold text-emerald-600 dark:text-emerald-400"
+                            >Disetujui</span
+                          >
+                          <span class="text-xs text-slate-500 font-mono">{{
+                            formatDateTime(selectedRequest.approvedAt)
+                          }}</span>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-400">
-                          Oleh: <strong class="text-slate-800 dark:text-slate-200">{{ selectedRequest.approverName || "Kepsek / Atasan" }}</strong>
+                          Oleh:
+                          <strong class="text-slate-800 dark:text-slate-200">{{
+                            selectedRequest.approverName || "Kepsek / Atasan"
+                          }}</strong>
                         </p>
-                        <p v-if="selectedRequest.approvalNote" class="text-xs text-slate-700 dark:text-slate-300 mt-1.5 italic pl-2.5 border-l-2 border-emerald-500">
+                        <p
+                          v-if="selectedRequest.approvalNote"
+                          class="text-xs text-slate-700 dark:text-slate-300 mt-1.5 italic pl-2.5 border-l-2 border-emerald-500"
+                        >
                           Catatan: "{{ selectedRequest.approvalNote }}"
                         </p>
                       </div>
@@ -219,31 +349,53 @@
 
                     <!-- Status Rejected -->
                     <template v-else-if="selectedRequest.status === 'rejected'">
-                      <div class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800">
+                      <div
+                        class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-rose-100 dark:bg-rose-950 text-rose-600 dark:text-rose-400 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800"
+                      >
                         <i class="mdi mdi-close-circle"></i>
                       </div>
                       <div class="text-sm space-y-1">
                         <div class="flex items-center justify-between">
-                          <span class="font-bold text-rose-600 dark:text-rose-400">Ditolak</span>
-                          <span class="text-xs text-slate-500 font-mono">{{ formatDateTime(selectedRequest.approvedAt) }}</span>
+                          <span
+                            class="font-bold text-rose-600 dark:text-rose-400"
+                            >Ditolak</span
+                          >
+                          <span class="text-xs text-slate-500 font-mono">{{
+                            formatDateTime(selectedRequest.approvedAt)
+                          }}</span>
                         </div>
                         <p class="text-xs text-slate-600 dark:text-slate-400">
-                          Oleh: <strong class="text-slate-800 dark:text-slate-200">{{ selectedRequest.approverName || "Kepsek / Atasan" }}</strong>
+                          Oleh:
+                          <strong class="text-slate-800 dark:text-slate-200">{{
+                            selectedRequest.approverName || "Kepsek / Atasan"
+                          }}</strong>
                         </p>
-                        <p v-if="selectedRequest.approvalNote" class="text-xs text-rose-700 dark:text-rose-300 mt-1.5 italic pl-2.5 border-l-2 border-rose-500">
+                        <p
+                          v-if="selectedRequest.approvalNote"
+                          class="text-xs text-rose-700 dark:text-rose-300 mt-1.5 italic pl-2.5 border-l-2 border-rose-500"
+                        >
                           Catatan: "{{ selectedRequest.approvalNote }}"
                         </p>
                       </div>
                     </template>
 
                     <!-- Status Cancelled -->
-                    <template v-else-if="selectedRequest.status === 'cancelled'">
-                      <div class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800">
+                    <template
+                      v-else-if="selectedRequest.status === 'cancelled'"
+                    >
+                      <div
+                        class="absolute -left-7 top-0.5 w-6 h-6 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center text-sm ring-4 ring-slate-50 dark:ring-slate-800"
+                      >
                         <i class="mdi mdi-cancel"></i>
                       </div>
                       <div class="text-sm">
-                        <span class="font-bold text-slate-600 dark:text-slate-400">Dibatalkan</span>
-                        <p class="text-xs text-slate-500 italic mt-1">Pengajuan telah dibatalkan</p>
+                        <span
+                          class="font-bold text-slate-600 dark:text-slate-400"
+                          >Dibatalkan</span
+                        >
+                        <p class="text-xs text-slate-500 italic mt-1">
+                          Pengajuan telah dibatalkan
+                        </p>
                       </div>
                     </template>
                   </div>
@@ -348,7 +500,9 @@ const statusLabel = (st: string) => {
   return map[st] || st || "—";
 };
 
-const statusVariant = (st: string): "warning" | "success" | "danger" | "default" => {
+const statusVariant = (
+  st: string,
+): "warning" | "success" | "danger" | "default" => {
   const map: Record<string, "warning" | "success" | "danger" | "default"> = {
     pending: "warning",
     approved: "success",
@@ -575,7 +729,9 @@ async function loadOptions() {
       authStore.showInstitutionField
         ? institutionSvc.retrieveAll().catch(() => [])
         : Promise.resolve([]),
-      attendanceTypeSvc.retrieveAll({ category: 'leave,time_off,duty,absence' }).catch(() => []),
+      attendanceTypeSvc
+        .retrieveAll({ category: "leave,time_off,duty,absence" })
+        .catch(() => []),
       departmentSvc.retrieveAll(deptParams).catch(() => []),
     ]);
 
@@ -600,7 +756,19 @@ function formatDateTime(value: any) {
 }
 
 async function loadAll() {
-  const { pageNumber, pageSize, q, sortBy, sortType, institutionId, attendanceTypeId, departmentId, status, startDate, endDate } = route.query;
+  const {
+    pageNumber,
+    pageSize,
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    attendanceTypeId,
+    departmentId,
+    status,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   isLoading.value = true;
@@ -636,7 +804,7 @@ function openApprovalModal(row: any) {
   selectedRequest.value = row;
   activeModalTab.value = "info";
   approvalForm.value = {
-    status: row.status === "pending" ? "approved" : (row.status || "approved"),
+    status: row.status === "pending" ? "approved" : row.status || "approved",
     approvalNote: row.approvalNote || "",
   };
   showApprovalModal.value = true;
@@ -646,7 +814,12 @@ async function submitQuickStatus(targetStatus: string) {
   if (!selectedRequest.value) return;
 
   if (selectedRequest.value.status === targetStatus) {
-    const statusTxt = targetStatus === "approved" ? "disetujui" : targetStatus === "rejected" ? "ditolak" : "diperbarui";
+    const statusTxt =
+      targetStatus === "approved"
+        ? "disetujui"
+        : targetStatus === "rejected"
+          ? "ditolak"
+          : "diperbarui";
     swal.toast(`Pengajuan izin ini sudah ${statusTxt}`, "warning");
     return;
   }
@@ -662,7 +835,8 @@ async function submitQuickStatus(targetStatus: string) {
     showCancelButton: true,
     confirmButtonColor: actionColor,
     cancelButtonColor: "#64748b",
-    confirmButtonText: targetStatus === "approved" ? "Ya, Setujui" : "Ya, Tolak",
+    confirmButtonText:
+      targetStatus === "approved" ? "Ya, Setujui" : "Ya, Tolak",
     cancelButtonText: "Batal",
     reverseButtons: true,
   });
@@ -673,9 +847,18 @@ async function submitQuickStatus(targetStatus: string) {
 
   isLoadingSave.value = true;
   attendanceRequestSvc
-    .updateStatus(selectedRequest.value.id, targetStatus, approvalForm.value.approvalNote)
+    .updateStatus(
+      selectedRequest.value.id,
+      targetStatus,
+      approvalForm.value.approvalNote,
+    )
     .then(() => {
-      const statusTxt = targetStatus === "approved" ? "disetujui" : targetStatus === "rejected" ? "ditolak" : "diperbarui";
+      const statusTxt =
+        targetStatus === "approved"
+          ? "disetujui"
+          : targetStatus === "rejected"
+            ? "ditolak"
+            : "diperbarui";
       swal.toast(`Pengajuan izin berhasil ${statusTxt}`, "success");
       showApprovalModal.value = false;
       loadAll();
@@ -689,7 +872,17 @@ async function submitQuickStatus(targetStatus: string) {
 }
 
 async function exportItem() {
-  const { q, sortBy, sortType, institutionId, attendanceTypeId, departmentId, status, startDate, endDate } = route.query;
+  const {
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    attendanceTypeId,
+    departmentId,
+    status,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   const response: any = await attendanceRequestSvc.retrieve({

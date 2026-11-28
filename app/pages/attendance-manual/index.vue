@@ -12,7 +12,13 @@
       :tableData="tableData"
       :loading="isLoading"
       :filterSchema="filterSchema"
-      :filterList="{ listInstitution, listPosition, listDepartment, listAttendanceType, listStatus }"
+      :filterList="{
+        listInstitution,
+        listPosition,
+        listDepartment,
+        listAttendanceType,
+        listStatus,
+      }"
       :actions="actions"
       :actionToolbars="actionToolbars"
       :actionLoading="{ exportItem: isExporting }"
@@ -34,14 +40,17 @@
       <template v-slot:[`item.personName`]="{ item }">
         <div class="space-y-0.5">
           <p class="text-slate-900 dark:text-white">
-            {{ item?.personName || '—' }}
+            {{ item?.personName || "—" }}
           </p>
         </div>
       </template>
 
       <!-- Checkin Time Column (HH:mm) -->
       <template v-slot:[`item.checkinTime`]="{ value }">
-        <span v-if="value" class="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400">
+        <span
+          v-if="value"
+          class="font-mono text-xs font-semibold text-emerald-700 dark:text-emerald-400"
+        >
           {{ formatTimeOnly(value) }}
         </span>
         <span v-else class="text-slate-400 font-mono text-xs">—</span>
@@ -49,7 +58,10 @@
 
       <!-- Checkout Time Column (HH:mm) -->
       <template v-slot:[`item.checkoutTime`]="{ value }">
-        <span v-if="value" class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400">
+        <span
+          v-if="value"
+          class="font-mono text-xs font-semibold text-blue-700 dark:text-blue-400"
+        >
           {{ formatTimeOnly(value) }}
         </span>
         <span v-else class="text-slate-400 font-mono text-xs">—</span>
@@ -65,45 +77,61 @@
       <!-- Note / Reason Column -->
       <template v-slot:[`item.note`]="{ value }">
         <span class="text-xs" :title="value">
-          {{ value || '—' }}
+          {{ value || "—" }}
         </span>
       </template>
     </TableListModalFilter>
 
     <!-- Audit Trail / Logs Modal -->
-    <UiModal
-      v-model="showLogsDialog"
-      title="Riwayat Log Presensi"
-      size="lg"
-    >
+    <UiModal v-model="showLogsDialog" title="Riwayat Log Presensi" size="lg">
       <template #header>
         <div class="flex items-center gap-3">
-          <div class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0">
+          <div
+            class="w-9 h-9 rounded-lg bg-blue-50 dark:bg-blue-950/60 text-blue-600 dark:text-blue-400 flex items-center justify-center shrink-0"
+          >
             <i class="mdi mdi-history text-xl"></i>
           </div>
           <div>
             <h3 class="text-base font-bold text-slate-900 dark:text-white">
               Riwayat Log Presensi
             </h3>
-            <p v-if="selectedAttendance" class="text-xs text-slate-500 dark:text-slate-400">
-              {{ selectedAttendance.personName }} ({{ selectedAttendance.personNip || '—' }}) • {{ formatDateOnly(selectedAttendance.attendanceDate) }}
+            <p
+              v-if="selectedAttendance"
+              class="text-xs text-slate-500 dark:text-slate-400"
+            >
+              {{ selectedAttendance.personName }} ({{
+                selectedAttendance.personNip || "—"
+              }}) • {{ formatDateOnly(selectedAttendance.attendanceDate) }}
             </p>
           </div>
         </div>
       </template>
 
       <div class="py-2 min-h-[160px]">
-        <div v-if="isLoadingLogs" class="flex flex-col items-center justify-center py-10 space-y-2">
+        <div
+          v-if="isLoadingLogs"
+          class="flex flex-col items-center justify-center py-10 space-y-2"
+        >
           <i class="mdi mdi-loading mdi-spin text-3xl text-primary-600"></i>
-          <span class="text-xs text-slate-500">Memuat riwayat log presensi...</span>
+          <span class="text-xs text-slate-500"
+            >Memuat riwayat log presensi...</span
+          >
         </div>
 
-        <div v-else-if="logsList.length === 0" class="py-10 text-center text-slate-500 text-xs">
-          <i class="mdi mdi-information-outline text-2xl text-slate-400 block mb-1"></i>
+        <div
+          v-else-if="logsList.length === 0"
+          class="py-10 text-center text-slate-500 text-xs"
+        >
+          <i
+            class="mdi mdi-information-outline text-2xl text-slate-400 block mb-1"
+          ></i>
           Belum ada data riwayat log presensi tercatat.
         </div>
 
-        <div v-else class="relative pl-6 space-y-4 my-2 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700">
+        <div
+          v-else
+          class="relative pl-6 space-y-4 my-2 before:absolute before:left-2.5 before:top-2 before:bottom-2 before:w-0.5 before:bg-slate-200 dark:before:bg-slate-700"
+        >
           <div
             v-for="(log, idx) in logsList"
             :key="log.id || idx"
@@ -112,22 +140,44 @@
             <!-- Dot Badge -->
             <div
               class="absolute -left-6 top-1 w-5 h-5 rounded-full flex items-center justify-center text-white text-[10px] font-bold shadow-xs"
-              :class="log.action?.toLowerCase() === 'checkin' ? 'bg-emerald-500' : 'bg-blue-500'"
+              :class="
+                log.action?.toLowerCase() === 'checkin'
+                  ? 'bg-emerald-500'
+                  : 'bg-blue-500'
+              "
             >
-              <i :class="log.action?.toLowerCase() === 'checkin' ? 'mdi mdi-login' : 'mdi mdi-logout'"></i>
+              <i
+                :class="
+                  log.action?.toLowerCase() === 'checkin'
+                    ? 'mdi mdi-login'
+                    : 'mdi mdi-logout'
+                "
+              ></i>
             </div>
 
             <!-- Content Card -->
-            <div class="flex-1 p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2">
+            <div
+              class="flex-1 p-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl space-y-2"
+            >
               <div class="flex items-center justify-between">
                 <div class="flex items-center gap-2">
                   <UiBadge
-                    :variant="log.action?.toLowerCase() === 'checkin' ? 'success' : 'info'"
+                    :variant="
+                      log.action?.toLowerCase() === 'checkin'
+                        ? 'success'
+                        : 'info'
+                    "
                     size="sm"
                   >
-                    {{ log.action?.toUpperCase() === 'CHECKIN' ? 'PRESENSI MASUK' : 'PRESENSI PULANG' }}
+                    {{
+                      log.action?.toUpperCase() === "CHECKIN"
+                        ? "PRESENSI MASUK"
+                        : "PRESENSI PULANG"
+                    }}
                   </UiBadge>
-                  <span class="font-mono font-bold text-slate-800 dark:text-slate-200 text-sm">
+                  <span
+                    class="font-mono font-bold text-slate-800 dark:text-slate-200 text-sm"
+                  >
                     {{ formatDate(log.dateTime, "HH:mm:ss", true) }}
                   </span>
                 </div>
@@ -136,7 +186,9 @@
                 </span>
               </div>
 
-              <div class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-slate-600 dark:text-slate-400 text-[11px] border-t border-slate-200/60 dark:border-slate-700/60">
+              <div
+                class="grid grid-cols-1 md:grid-cols-3 gap-2 pt-1 text-slate-600 dark:text-slate-400 text-[11px] border-t border-slate-200/60 dark:border-slate-700/60"
+              >
                 <div>
                   <span class="text-slate-400">Metode / Sumber:</span>
                   <p class="font-semibold text-slate-800 dark:text-slate-200">
@@ -146,20 +198,31 @@
                 <div>
                   <span class="text-slate-400">Operator / Disimpan Oleh:</span>
                   <p class="font-semibold text-slate-800 dark:text-slate-200">
-                    {{ log.creatorName || 'Sistem / Mandiri' }}
+                    {{ log.creatorName || "Sistem / Mandiri" }}
                   </p>
                 </div>
                 <div>
                   <span class="text-slate-400">Waktu Input:</span>
-                  <p class="font-mono font-semibold text-slate-800 dark:text-slate-200">
-                    {{ log.createdAt ? formatDate(log.createdAt, "DD/MM/YYYY HH:mm", true) : '—' }}
+                  <p
+                    class="font-mono font-semibold text-slate-800 dark:text-slate-200"
+                  >
+                    {{
+                      log.createdAt
+                        ? formatDate(log.createdAt, "DD/MM/YYYY HH:mm", true)
+                        : "—"
+                    }}
                   </p>
                 </div>
               </div>
 
-              <div v-if="log.note" class="pt-1.5 text-[11px] border-t border-slate-200/60 dark:border-slate-700/60">
+              <div
+                v-if="log.note"
+                class="pt-1.5 text-[11px] border-t border-slate-200/60 dark:border-slate-700/60"
+              >
                 <span class="text-slate-400">Catatan / Alasan:</span>
-                <p class="italic text-slate-700 dark:text-slate-300 font-medium">
+                <p
+                  class="italic text-slate-700 dark:text-slate-300 font-medium"
+                >
                   "{{ log.note }}"
                 </p>
               </div>
@@ -254,8 +317,8 @@ const headers = computed(() => [
   { key: "attendanceDate", title: "Tanggal", sortable: true },
   { key: "personNip", title: "NIP", sortable: true },
   { key: "personName", title: "Pegawai", sortable: true },
-    // { key: "institutionName", title: "Institusi", sortable: true },
-    // { key: "departmentName", title: "Departemen", sortable: true },
+  { key: "institutionName", title: "Institusi", sortable: true },
+  // { key: "departmentName", title: "Departemen", sortable: true },
   { key: "attendanceTypeName", title: "Jenis Kehadiran", sortable: true },
   { key: "checkinTime", title: "Masuk", sortable: true, align: "center" },
   { key: "checkoutTime", title: "Pulang", sortable: true, align: "center" },
@@ -441,7 +504,9 @@ const parseStatus = (st: string | null) => {
   return map[s] || st;
 };
 
-const getStatusBadgeVariant = (st: string | null): "success" | "warning" | "danger" | "info" | "default" | "primary" => {
+const getStatusBadgeVariant = (
+  st: string | null,
+): "success" | "warning" | "danger" | "info" | "default" | "primary" => {
   if (!st) return "default";
   const s = st.toLowerCase();
   if (s === "present") return "success";
@@ -452,7 +517,9 @@ const getStatusBadgeVariant = (st: string | null): "success" | "warning" | "dang
   return "default";
 };
 
-const getAttendanceTypeBadgeVariant = (cat: string | null): "primary" | "info" | "warning" | "success" | "default" => {
+const getAttendanceTypeBadgeVariant = (
+  cat: string | null,
+): "primary" | "info" | "warning" | "success" | "default" => {
   if (!cat) return "primary";
   if (cat === "leave" || cat === "time_off") return "warning";
   if (cat === "duty") return "info";
@@ -462,8 +529,14 @@ const getAttendanceTypeBadgeVariant = (cat: string | null): "primary" | "info" |
 
 const formatDeviceName = (device?: string) => {
   if (!device) return "Aplikasi Presensi";
-  if (device === "manual_dispensation" || device === "manual") return "Input Manual (Dispensasi)";
-  if (device.includes("mobile") || device.includes("Android") || device.includes("iPhone")) return "Aplikasi Mobile";
+  if (device === "manual_dispensation" || device === "manual")
+    return "Input Manual (Dispensasi)";
+  if (
+    device.includes("mobile") ||
+    device.includes("Android") ||
+    device.includes("iPhone")
+  )
+    return "Aplikasi Mobile";
   return device;
 };
 
@@ -498,9 +571,11 @@ async function loadOptions() {
         : Promise.resolve([]),
       positionSvc.retrieveAll(filterParams).catch(() => []),
       deptSvc.retrieveAll(filterParams).catch(() => []),
-      attendanceTypeSvc.retrieveAll({
-        category: 'attendance'
-      }).catch(() => []),
+      attendanceTypeSvc
+        .retrieveAll({
+          category: "attendance",
+        })
+        .catch(() => []),
     ]);
 
     if (authStore.showInstitutionField) {
@@ -515,7 +590,21 @@ async function loadOptions() {
 }
 
 async function loadAll() {
-  const { pageNumber, pageSize, q, sortBy, sortType, institutionId, positionId, departmentId, attendanceTypeId, status, mode, startDate, endDate } = route.query;
+  const {
+    pageNumber,
+    pageSize,
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    positionId,
+    departmentId,
+    attendanceTypeId,
+    status,
+    mode,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   isLoading.value = true;
@@ -575,7 +664,19 @@ async function deleteItem(row: any) {
 }
 
 async function exportItem() {
-  const { q, sortBy, sortType, institutionId, positionId, departmentId, attendanceTypeId, status, mode, startDate, endDate } = route.query;
+  const {
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    positionId,
+    departmentId,
+    attendanceTypeId,
+    status,
+    mode,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
 
   const response: any = await manualSvc.retrieve({
@@ -601,7 +702,8 @@ async function exportItem() {
     personName: item.personName || "—",
     institutionName: item.institutionName || "—",
     departmentName: item.departmentName || "—",
-    attendanceTypeName: item.attendanceTypeName || item.attendanceType || "REGULAR",
+    attendanceTypeName:
+      item.attendanceTypeName || item.attendanceType || "REGULAR",
     checkinTime: formatTimeOnly(item.checkinTime),
     checkoutTime: formatTimeOnly(item.checkoutTime),
     status: parseStatus(item.status),

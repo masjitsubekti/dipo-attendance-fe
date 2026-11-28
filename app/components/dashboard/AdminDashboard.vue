@@ -44,13 +44,13 @@
         :options="departmentChartOptions"
       />
       <AdminDashboardStatusDonutChart
-        :selected-month-label="selectedMonthLabel"
+        :selected-month-label="dailyPeriodLabel"
         :series="statusDonutSeries"
         :options="statusDonutOptions"
       />
     </div>
 
-     <!-- Main Analytics Charts Section: Monthly Line Trend -->
+    <!-- Main Analytics Charts Section: Monthly Line Trend -->
     <AdminDashboardMonthlyTrendChart
       :selected-month-label="selectedMonthLabel"
       :series="activeTrendSeries"
@@ -61,6 +61,7 @@
     <AdminDashboardTopLateTable
       :employees="filteredLateEmployees"
       :selected-month-label="selectedMonthLabel"
+      :show-institution="authStore.showInstitutionField"
     />
   </div>
 </template>
@@ -97,7 +98,9 @@ const today = getLocalDate();
 
 // State Filters
 const showFilters = ref(false);
-const selectedInstitution = ref(authStore.userInstitutionId ? String(authStore.userInstitutionId) : "all");
+const selectedInstitution = ref(
+  authStore.userInstitutionId ? String(authStore.userInstitutionId) : "all",
+);
 const selectedDepartment = ref("all");
 const startDate = ref<string>(today);
 const endDate = ref<string>(today);
@@ -119,12 +122,16 @@ const currentInstitutionLabel = computed(() => {
   if (!authStore.showInstitutionField) {
     return authStore.user?.institutionName || "Sekolah";
   }
-  const opt = institutionOptions.value.find((i: any) => i.value === selectedInstitution.value);
+  const opt = institutionOptions.value.find(
+    (i: any) => i.value === selectedInstitution.value,
+  );
   return opt ? opt.label : "Semua Sekolah";
 });
 
 const currentDepartmentLabel = computed(() => {
-  const opt = departmentOptions.value.find((d: any) => d.value === selectedDepartment.value);
+  const opt = departmentOptions.value.find(
+    (d: any) => d.value === selectedDepartment.value,
+  );
   return opt ? opt.label : "Semua Departemen";
 });
 
@@ -134,8 +141,18 @@ const selectedMonthLabel = computed(() => {
   const year = Number(yearStr) || 2026;
   const month = Number(monthStr) || 9;
   const months = [
-    "Januari", "Februari", "Maret", "April", "Mei", "Juni",
-    "Juli", "Agustus", "September", "Oktober", "November", "Desember"
+    "Januari",
+    "Februari",
+    "Maret",
+    "April",
+    "Mei",
+    "Juni",
+    "Juli",
+    "Agustus",
+    "September",
+    "Oktober",
+    "November",
+    "Desember",
   ];
   return `${months[month - 1] || "Bulan"} ${year}`;
 });
@@ -168,13 +185,34 @@ const apiDailyLateMinutes = ref<number[]>([]);
 const monthlyTrendSeriesCounts = computed(() => {
   const count = monthCategories.value.length || 30;
 
-  const hadirData = apiDailyHadir.value.length === count ? apiDailyHadir.value : new Array(count).fill(0);
-  const lateData = apiDailyLate.value.length === count ? apiDailyLate.value : new Array(count).fill(0);
-  const earlyLeaveData = apiDailyEarlyLeave.value.length === count ? apiDailyEarlyLeave.value : new Array(count).fill(0);
-  const permitData = apiDailyPermit.value.length === count ? apiDailyPermit.value : new Array(count).fill(0);
-  const dutyData = apiDailyDuty.value.length === count ? apiDailyDuty.value : new Array(count).fill(0);
-  const mangkirData = apiDailyMangkir.value.length === count ? apiDailyMangkir.value : new Array(count).fill(0);
-  const alphaData = apiDailyAlpha.value.length === count ? apiDailyAlpha.value : new Array(count).fill(0);
+  const hadirData =
+    apiDailyHadir.value.length === count
+      ? apiDailyHadir.value
+      : new Array(count).fill(0);
+  const lateData =
+    apiDailyLate.value.length === count
+      ? apiDailyLate.value
+      : new Array(count).fill(0);
+  const earlyLeaveData =
+    apiDailyEarlyLeave.value.length === count
+      ? apiDailyEarlyLeave.value
+      : new Array(count).fill(0);
+  const permitData =
+    apiDailyPermit.value.length === count
+      ? apiDailyPermit.value
+      : new Array(count).fill(0);
+  const dutyData =
+    apiDailyDuty.value.length === count
+      ? apiDailyDuty.value
+      : new Array(count).fill(0);
+  const mangkirData =
+    apiDailyMangkir.value.length === count
+      ? apiDailyMangkir.value
+      : new Array(count).fill(0);
+  const alphaData =
+    apiDailyAlpha.value.length === count
+      ? apiDailyAlpha.value
+      : new Array(count).fill(0);
 
   return [
     { name: "Hadir", data: hadirData },
@@ -208,7 +246,15 @@ const trendChartOptions = computed(() => ({
     toolbar: { show: false },
     sparkline: { enabled: false },
   },
-  colors: ["#10b981", "#f59e0b", "#f97316", "#3b82f6", "#8b5cf6", "#d97706", "#f43f5e"],
+  colors: [
+    "#10b981",
+    "#f59e0b",
+    "#f97316",
+    "#3b82f6",
+    "#8b5cf6",
+    "#d97706",
+    "#f43f5e",
+  ],
   stroke: { curve: "smooth", width: 3 },
   markers: {
     size: 3,
@@ -268,8 +314,18 @@ function formatDateLabel(dateStr?: string | null): string {
     const [year, month, day] = dateStr.split("-").map(Number);
     if (!year || !month || !day) return dateStr;
     const months = [
-      "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
-      "Jul", "Agt", "Sep", "Okt", "Nov", "Des"
+      "Jan",
+      "Feb",
+      "Mar",
+      "Apr",
+      "Mei",
+      "Jun",
+      "Jul",
+      "Agt",
+      "Sep",
+      "Okt",
+      "Nov",
+      "Des",
     ];
     return `${String(day).padStart(2, "0")} ${months[month - 1]} ${year}`;
   } catch {
@@ -286,7 +342,9 @@ const dailyPeriodLabel = computed(() => {
 });
 
 const comparisonLabel = computed(() => {
-  return startDate.value === endDate.value ? "vs kemarin" : "vs periode sebelumnya";
+  return startDate.value === endDate.value
+    ? "vs kemarin"
+    : "vs periode sebelumnya";
 });
 
 // Live Clock & Date
@@ -345,7 +403,10 @@ async function loadFilterOptions() {
       if (Array.isArray(instList)) {
         institutionOptions.value = [
           { value: "all", label: "Semua Sekolah" },
-          ...instList.map((i: any) => ({ value: String(i.id), label: i.name || i.title })),
+          ...instList.map((i: any) => ({
+            value: String(i.id),
+            label: i.name || i.title,
+          })),
         ];
       }
     }
@@ -358,11 +419,17 @@ async function loadFilterOptions() {
     if (Array.isArray(deptList)) {
       departmentOptions.value = [
         { value: "all", label: "Semua Departemen" },
-        ...deptList.map((d: any) => ({ value: String(d.id), label: d.name || d.title })),
+        ...deptList.map((d: any) => ({
+          value: String(d.id),
+          label: d.name || d.title,
+        })),
       ];
     }
   } catch (err) {
-    console.warn("[AdminDashboard] Gagal memuat opsi filter Sekolah dan Departemen:", err);
+    console.warn(
+      "[AdminDashboard] Gagal memuat opsi filter Sekolah dan Departemen:",
+      err,
+    );
   }
 }
 
@@ -370,7 +437,9 @@ function resolveTargetInstitutionId() {
   if (authStore.userInstitutionId) {
     return String(authStore.userInstitutionId);
   }
-  return selectedInstitution.value !== "all" ? selectedInstitution.value : undefined;
+  return selectedInstitution.value !== "all"
+    ? selectedInstitution.value
+    : undefined;
 }
 
 // Fetch Executive Summary Data from Backend Dashboard Service
@@ -379,14 +448,18 @@ async function loadExecutiveSummary() {
   try {
     const res: any = await dashboardSvc.retrieveExecutiveSummary({
       institutionId: resolveTargetInstitutionId(),
-      departmentId: selectedDepartment.value !== "all" ? selectedDepartment.value : undefined,
+      departmentId:
+        selectedDepartment.value !== "all"
+          ? selectedDepartment.value
+          : undefined,
       startDate: startDate.value || undefined,
       endDate: endDate.value || undefined,
       month: selectedMonth.value || undefined,
     });
 
     if (res && res.status && res.data) {
-      const { summary, monthlyTrend, departmentSummary, topLateEmployees } = res.data;
+      const { summary, monthlyTrend, departmentSummary, topLateEmployees } =
+        res.data;
 
       if (summary) {
         metrics.value = {
@@ -452,29 +525,48 @@ async function loadExecutiveSummary() {
       }
     }
   } catch (err) {
-    console.warn("[AdminDashboard] Menggunakan data fallback executive summary:", err);
+    console.warn(
+      "[AdminDashboard] Menggunakan data fallback executive summary:",
+      err,
+    );
   } finally {
     isLoadingData.value = false;
   }
 }
 
-// Chart 2: Donut Chart Status Presensi (Akumulasi Bulanan)
+// Chart 2: Donut Chart Status Presensi (Berdasarkan Tanggal Awal - Tanggal Akhir)
 const statusDonutSeries = computed(() => {
-  const hadir = apiDailyHadir.value.reduce((a, b) => a + b, 0);
-  const late = apiDailyLate.value.reduce((a, b) => a + b, 0);
-  const early = apiDailyEarlyLeave.value.reduce((a, b) => a + b, 0);
-  const permit = apiDailyPermit.value.reduce((a, b) => a + b, 0);
-  const duty = apiDailyDuty.value.reduce((a, b) => a + b, 0);
-  const mangkir = apiDailyMangkir.value.reduce((a, b) => a + b, 0);
-  const alpha = apiDailyAlpha.value.reduce((a, b) => a + b, 0);
+  const hadir = metrics.value.totalPresent;
+  const late = metrics.value.lateCount;
+  const early = metrics.value.earlyLeaveCount;
+  const permit = metrics.value.sickCount + metrics.value.leaveCount + metrics.value.permitCount;
+  const duty = metrics.value.dutyCount;
+  const mangkir = metrics.value.mangkirCount;
+  const alpha = metrics.value.alphaCount;
 
   return [hadir, late, early, permit, duty, mangkir, alpha];
 });
 
 const statusDonutOptions = computed(() => ({
   chart: { fontFamily: "Inter, sans-serif" },
-  labels: ["Hadir", "Terlambat", "Pulang Cepat", "Izin & Cuti", "Dinas Luar", "Mangkir", "Alpha"],
-  colors: ["#10b981", "#f59e0b", "#f97316", "#3b82f6", "#8b5cf6", "#d97706", "#f43f5e"],
+  labels: [
+    "Hadir",
+    "Terlambat",
+    "Pulang Cepat",
+    "Izin & Cuti",
+    "Dinas Luar",
+    "Mangkir",
+    "Alpha",
+  ],
+  colors: [
+    "#10b981",
+    "#f59e0b",
+    "#f97316",
+    "#3b82f6",
+    "#8b5cf6",
+    "#d97706",
+    "#f43f5e",
+  ],
   legend: {
     position: "bottom",
     fontSize: "11px",
@@ -554,7 +646,7 @@ const lateEmployeeList = ref<any[]>([]);
 
 const filteredLateEmployees = computed(() => {
   if (activeLateFilter.value === "severe") {
-    return lateEmployeeList.value.filter(e => e.monthlyCount >= 3);
+    return lateEmployeeList.value.filter((e) => e.monthlyCount >= 3);
   }
   return lateEmployeeList.value;
 });
@@ -564,7 +656,10 @@ async function loadTopLateEmployees() {
   try {
     const res: any = await dashboardSvc.retrieveTopLateEmployees({
       institutionId: resolveTargetInstitutionId(),
-      departmentId: selectedDepartment.value !== "all" ? selectedDepartment.value : undefined,
+      departmentId:
+        selectedDepartment.value !== "all"
+          ? selectedDepartment.value
+          : undefined,
       month: selectedMonth.value || undefined,
     });
 
@@ -573,7 +668,10 @@ async function loadTopLateEmployees() {
       lateEmployeeList.value = list;
     }
   } catch (err) {
-    console.warn("[AdminDashboard] Menggunakan fallback data top late employees:", err);
+    console.warn(
+      "[AdminDashboard] Menggunakan fallback data top late employees:",
+      err,
+    );
   }
 }
 
@@ -583,7 +681,9 @@ function handleFilterChange() {
 }
 
 function resetFilters() {
-  selectedInstitution.value = authStore.userInstitutionId ? String(authStore.userInstitutionId) : "all";
+  selectedInstitution.value = authStore.userInstitutionId
+    ? String(authStore.userInstitutionId)
+    : "all";
   selectedDepartment.value = "all";
   startDate.value = today;
   endDate.value = today;

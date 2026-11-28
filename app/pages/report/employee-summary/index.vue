@@ -22,7 +22,7 @@
     >
       <!-- Custom render for NIP -->
       <template #item.nip="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Nama Pegawai -->
@@ -32,7 +32,7 @@
 
       <!-- Custom render for Institusi -->
       <template #item.institutionName="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Hari Kerja -->
@@ -47,80 +47,107 @@
 
       <!-- Custom render for Terlambat (Frekuensi) -->
       <template #item.countTerlambat="{ value }">
-        <span>{{ value > 0 ? `${value}` : '-' }}</span>
+        <span>{{ value > 0 ? `${value}` : "-" }}</span>
       </template>
 
       <!-- Custom render for Durasi Terlambat -->
       <template #item.totalLateMinutes="{ item }">
-        <span>{{ item.totalLateMinutes > 0 ? `${item.totalLateHours}j ${item.totalLateRemainingMinutes}m` : '-' }}</span>
+        <span>{{
+          item.totalLateMinutes > 0
+            ? `${item.totalLateHours}j ${item.totalLateRemainingMinutes}m`
+            : "-"
+        }}</span>
       </template>
 
       <!-- Custom render for Pulang Cepat (Frekuensi) -->
       <template #item.countPulangCepat="{ value }">
-        <span>{{ value > 0 ? `${value}` : '-' }}</span>
+        <span>{{ value > 0 ? `${value}` : "-" }}</span>
       </template>
 
       <!-- Custom render for Durasi Pulang Cepat -->
       <template #item.totalEarlyLeaveMinutes="{ item }">
-        <span>{{ item.totalEarlyLeaveMinutes > 0 ? `${item.totalEarlyLeaveHours}j ${item.totalEarlyLeaveRemainingMinutes}m` : '-' }}</span>
+        <span>{{
+          item.totalEarlyLeaveMinutes > 0
+            ? `${item.totalEarlyLeaveHours}j ${item.totalEarlyLeaveRemainingMinutes}m`
+            : "-"
+        }}</span>
       </template>
 
       <!-- Custom render for Izin -->
       <template #item.countIzin="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Cuti -->
       <template #item.countCuti="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Sakit -->
       <template #item.countSakit="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Dinas -->
       <template #item.countDinas="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Mangkir -->
       <template #item.countMangkir="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Alpha -->
       <template #item.countAlpha="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Custom render for Libur -->
       <template #item.countLibur="{ value }">
-        <span>{{ value || '-' }}</span>
+        <span>{{ value || "-" }}</span>
       </template>
 
       <!-- Table Summary Footer Row -->
       <template #tfoot>
-        <tr v-if="summaryData" class="border-t border-slate-200 dark:border-slate-700 font-semibold text-sm">
+        <tr
+          v-if="summaryData"
+          class="border-t border-slate-200 dark:border-slate-700 font-semibold text-sm"
+        >
           <td colspan="3" class="px-3.5 py-2 text-left">
             TOTAL ({{ summaryData.totalEmployee }} PEGAWAI)
           </td>
-          <td class="px-3.5 py-2 text-center">{{ summaryData.totalHariKerja }}</td>
-          <td class="px-3.5 py-2 text-center">{{ summaryData.totalHadir }}</td>
-          <td class="px-3.5 py-2 text-center">{{ summaryData.totalTerlambat }}</td>
           <td class="px-3.5 py-2 text-center">
-            {{ summaryData.totalLateMinutes > 0 ? `${summaryData.totalLateHours}j ${summaryData.totalLateRemainingMinutes}m` : '-' }}
+            {{ summaryData.totalHariKerja }}
           </td>
-          <td class="px-3.5 py-2 text-center">{{ summaryData.totalPulangCepat }}</td>
+          <td class="px-3.5 py-2 text-center">{{ summaryData.totalHadir }}</td>
           <td class="px-3.5 py-2 text-center">
-            {{ summaryData.totalEarlyLeaveMinutes > 0 ? `${summaryData.totalEarlyLeaveHours}j ${summaryData.totalEarlyLeaveRemainingMinutes}m` : '-' }}
+            {{ summaryData.totalTerlambat }}
+          </td>
+          <td class="px-3.5 py-2 text-center">
+            {{
+              summaryData.totalLateMinutes > 0
+                ? `${summaryData.totalLateHours}j ${summaryData.totalLateRemainingMinutes}m`
+                : "-"
+            }}
+          </td>
+          <td class="px-3.5 py-2 text-center">
+            {{ summaryData.totalPulangCepat }}
+          </td>
+          <td class="px-3.5 py-2 text-center">
+            {{
+              summaryData.totalEarlyLeaveMinutes > 0
+                ? `${summaryData.totalEarlyLeaveHours}j ${summaryData.totalEarlyLeaveRemainingMinutes}m`
+                : "-"
+            }}
           </td>
           <td class="px-3.5 py-2 text-center">{{ summaryData.totalIzin }}</td>
           <td class="px-3.5 py-2 text-center">{{ summaryData.totalCuti }}</td>
           <td class="px-3.5 py-2 text-center">{{ summaryData.totalSakit }}</td>
           <td class="px-3.5 py-2 text-center">{{ summaryData.totalDinas }}</td>
-          <td class="px-3.5 py-2 text-center">{{ summaryData.totalMangkir }}</td>
+          <td class="px-3.5 py-2 text-center">
+            {{ summaryData.totalMangkir }}
+          </td>
           <td class="px-3.5 py-2 text-center">{{ summaryData.totalAlpha }}</td>
           <td class="px-3.5 py-2 text-center">{{ summaryData.totalLibur }}</td>
         </tr>
@@ -128,7 +155,15 @@
     </TableListModalFilter>
 
     <!-- Hidden Print Template Component -->
-    <div style="position: absolute; left: -9999px; top: -9999px; opacity: 0; pointer-events: none;">
+    <div
+      style="
+        position: absolute;
+        left: -9999px;
+        top: -9999px;
+        opacity: 0;
+        pointer-events: none;
+      "
+    >
       <ReportEmployeeSummaryTemplate
         v-if="printableData"
         ref="printTemplateRef"
@@ -194,7 +229,7 @@ const getFirstDayOfMonthString = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-01`;
 };
 
- const getLastDayOfMonthString = () => {
+const getLastDayOfMonthString = () => {
   const d = new Date();
   const lastDay = new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(lastDay).padStart(2, "0")}`;
@@ -203,12 +238,43 @@ const getFirstDayOfMonthString = () => {
 const headers = ref<any[]>([
   { key: "nip", title: "NIP", sortable: true, align: "center" },
   { key: "name", title: "Nama Pegawai", sortable: true, align: "left" },
-  { key: "countHariKerja", title: "Hari Kerja", sortable: true, align: "center" },
+  {
+    key: "institutionName",
+    title: "Institusi",
+    sortable: true,
+    align: "center",
+  },
+  {
+    key: "countHariKerja",
+    title: "Hari Kerja",
+    sortable: true,
+    align: "center",
+  },
   { key: "countHadir", title: "Hadir", sortable: true, align: "center" },
-  { key: "countTerlambat", title: "Jumlah Telat", sortable: true, align: "center" },
-  { key: "totalLateMinutes", title: "Durasi Telat", sortable: true, align: "center" },
-  { key: "countPulangCepat", title: "Jumlah Plg Cepat", sortable: true, align: "center" },
-  { key: "totalEarlyLeaveMinutes", title: "Durasi Plg Cepat", sortable: true, align: "center" },
+  {
+    key: "countTerlambat",
+    title: "Jumlah Telat",
+    sortable: true,
+    align: "center",
+  },
+  {
+    key: "totalLateMinutes",
+    title: "Durasi Telat",
+    sortable: true,
+    align: "center",
+  },
+  {
+    key: "countPulangCepat",
+    title: "Jumlah Plg Cepat",
+    sortable: true,
+    align: "center",
+  },
+  {
+    key: "totalEarlyLeaveMinutes",
+    title: "Durasi Plg Cepat",
+    sortable: true,
+    align: "center",
+  },
   { key: "countIzin", title: "Izin", sortable: true, align: "center" },
   { key: "countCuti", title: "Cuti", sortable: true, align: "center" },
   { key: "countSakit", title: "Sakit", sortable: true, align: "center" },
@@ -224,7 +290,9 @@ const selectedInstitutionName = computed(() => {
   }
   const instId = route.query.institutionId;
   if (!instId) return "";
-  const found = listInstitution.value.find((i: any) => String(i.id) === String(instId));
+  const found = listInstitution.value.find(
+    (i: any) => String(i.id) === String(instId),
+  );
   return found?.name || "";
 });
 
@@ -317,7 +385,9 @@ const loadOptions = async () => {
 
     const deptRes: any = await deptSvc.retrieveAll({
       ignorePaging: true,
-      ...(authStore.userInstitutionId ? { institutionId: authStore.userInstitutionId } : {}),
+      ...(authStore.userInstitutionId
+        ? { institutionId: authStore.userInstitutionId }
+        : {}),
     });
     listDepartment.value = deptRes.data || deptRes || [];
   } catch (err) {
@@ -326,7 +396,17 @@ const loadOptions = async () => {
 };
 
 async function loadAll() {
-  const { pageNumber, pageSize, q, sortBy, sortType, institutionId, departmentId, startDate, endDate } = route.query;
+  const {
+    pageNumber,
+    pageSize,
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    departmentId,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
   isLoading.value = true;
 
@@ -363,9 +443,17 @@ async function loadAll() {
 }
 
 async function fetchFullDataForExportOrPrint() {
-  const { q, sortBy, sortType, institutionId, departmentId, startDate, endDate } = route.query;
+  const {
+    q,
+    sortBy,
+    sortType,
+    institutionId,
+    departmentId,
+    startDate,
+    endDate,
+  } = route.query;
   const targetInstitutionId = authStore.userInstitutionId ?? institutionId;
-  
+
   const res: any = await reportSvc.getEmployeeSummary({
     q: q,
     sortBy: sortBy,
@@ -395,7 +483,8 @@ async function handlePrint() {
     await nextTick();
     const componentRef = printTemplateRef.value;
     const htmlContent = componentRef?.$el?.outerHTML || "";
-    const { customStyles, customPrintStyles } = componentRef?.getPrintStyles?.() || {};
+    const { customStyles, customPrintStyles } =
+      componentRef?.getPrintStyles?.() || {};
 
     const periodText = fullData.periodText || "";
 
@@ -429,18 +518,28 @@ async function handleExportExcel() {
     const empList = fullData.items || fullData.employees || [];
     if (!empList.length) return;
 
-    const periodStr = (fullData.periodText || "Summary").replace(/[^a-zA-Z0-9]/g, "_");
+    const periodStr = (fullData.periodText || "Summary").replace(
+      /[^a-zA-Z0-9]/g,
+      "_",
+    );
     const fileName = `Rekapitulasi_Presensi_${periodStr}`;
 
     const exportData = empList.map((e: any) => ({
       nip: e.nip,
       nama: e.name,
+      institusi: e.institutionName || "-",
       hariKerja: e.countHariKerja ?? "-",
       hadir: e.countHadir,
       terlambat: e.countTerlambat > 0 ? `${e.countTerlambat}` : "-",
-      durasiTerlambat: e.totalLateMinutes > 0 ? `${e.totalLateHours}j ${e.totalLateRemainingMinutes}m` : "-",
+      durasiTerlambat:
+        e.totalLateMinutes > 0
+          ? `${e.totalLateHours}j ${e.totalLateRemainingMinutes}m`
+          : "-",
       pulangCepat: e.countPulangCepat > 0 ? `${e.countPulangCepat}` : "-",
-      durasiPulangCepat: e.totalEarlyLeaveMinutes > 0 ? `${e.totalEarlyLeaveHours}j ${e.totalEarlyLeaveRemainingMinutes}m` : "-",
+      durasiPulangCepat:
+        e.totalEarlyLeaveMinutes > 0
+          ? `${e.totalEarlyLeaveHours}j ${e.totalEarlyLeaveRemainingMinutes}m`
+          : "-",
       izin: e.countIzin || "-",
       cuti: e.countCuti || "-",
       sakit: e.countSakit || "-",
@@ -462,14 +561,20 @@ async function handleExportExcel() {
       },
       summaryData: {
         label: `TOTAL (${fullData.summary?.totalEmployee || 0} PEGAWAI)`,
-        labelColspan: 2,
+        labelColspan: 3,
         data: {
           hariKerja: fullData.summary?.totalHariKerja || 0,
           hadir: fullData.summary?.totalHadir || 0,
           terlambat: `${fullData.summary?.totalTerlambat || 0}`,
-          durasiTerlambat: fullData.summary?.totalLateMinutes > 0 ? `${fullData.summary.totalLateHours}j ${fullData.summary.totalLateRemainingMinutes}m` : "-",
+          durasiTerlambat:
+            fullData.summary?.totalLateMinutes > 0
+              ? `${fullData.summary.totalLateHours}j ${fullData.summary.totalLateRemainingMinutes}m`
+              : "-",
           pulangCepat: `${fullData.summary?.totalPulangCepat || 0}`,
-          durasiPulangCepat: fullData.summary?.totalEarlyLeaveMinutes > 0 ? `${fullData.summary.totalEarlyLeaveHours}j ${fullData.summary.totalEarlyLeaveRemainingMinutes}m` : "-",
+          durasiPulangCepat:
+            fullData.summary?.totalEarlyLeaveMinutes > 0
+              ? `${fullData.summary.totalEarlyLeaveHours}j ${fullData.summary.totalEarlyLeaveRemainingMinutes}m`
+              : "-",
           izin: fullData.summary?.totalIzin || 0,
           cuti: fullData.summary?.totalCuti || 0,
           sakit: fullData.summary?.totalSakit || 0,
@@ -482,6 +587,7 @@ async function handleExportExcel() {
       columns: [
         { header: "NIP", key: "nip", width: 16 },
         { header: "NAMA PEGAWAI", key: "nama", width: 25 },
+        { header: "INSTITUSI", key: "institusi", width: 24 },
         { header: "HARI KERJA", key: "hariKerja", width: 12 },
         { header: "HADIR", key: "hadir", width: 10 },
         { header: "JML TELAT", key: "terlambat", width: 12 },

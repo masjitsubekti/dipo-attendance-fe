@@ -24,6 +24,7 @@
           <tr class="bg-slate-50 dark:bg-slate-700/50 text-slate-600 dark:text-slate-300 font-semibold border-b border-slate-100 dark:border-slate-700">
             <th class="py-3 px-4 w-12 text-center">Rank</th>
             <th class="py-3 px-4">Nama Pegawai &amp; NIP</th>
+            <th v-if="showInstitution" class="py-3 px-4">Institusi</th>
             <th class="py-3 px-4">Departemen &amp; Jabatan</th>
             <th class="py-3 px-4">Durasi Terlambat</th>
             <th class="py-3 px-4">Total</th>
@@ -32,7 +33,7 @@
         </thead>
         <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
           <tr v-if="employees.length === 0">
-            <td colspan="6" class="py-8 text-center text-slate-400 dark:text-slate-500 font-medium">
+            <td :colspan="showInstitution ? 7 : 6" class="py-8 text-center text-slate-400 dark:text-slate-500 font-medium">
               Tidak ada data keterlambatan pegawai pada periode ini
             </td>
           </tr>
@@ -73,6 +74,9 @@
                 </div>
               </div>
             </td>
+            <td v-if="showInstitution" class="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
+              {{ person.institutionName || person.institution || '-' }}
+            </td>
             <td class="py-3 px-4 font-medium text-slate-700 dark:text-slate-300">
               <div>{{ person.department }}</div>
               <div class="text-[10px] text-slate-400">{{ person.position }}</div>
@@ -112,6 +116,8 @@ interface Employee {
   initials?: string;
   name: string;
   nip?: string;
+  institution?: string;
+  institutionName?: string;
   department?: string;
   position?: string;
   lateDuration: number;
@@ -119,10 +125,13 @@ interface Employee {
   statusText?: string;
 }
 
-defineProps<{
+withDefaults(defineProps<{
   employees: Employee[];
   selectedMonthLabel: string;
-}>();
+  showInstitution?: boolean;
+}>(), {
+  showInstitution: true,
+});
 
 function formatLateDuration(mins: number): string {
   const m = Math.max(0, Math.round(Number(mins || 0)));
